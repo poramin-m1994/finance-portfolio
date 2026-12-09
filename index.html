@@ -1,99 +1,189 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login</title>
-
-  <!-- TailwindCSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <style>
-    body {
-      background: #0f172a;
-      color: white;
-    }
-  </style>
-</head>
-
-<body class="flex items-center justify-center h-screen">
-
-  <!-- Card -->
-  <div class="bg-slate-800 p-8 rounded-xl shadow-xl w-full max-w-sm">
-    
-    <h2 class="text-2xl font-semibold text-center mb-6">เข้าสู่ระบบ</h2>
-
-    <!-- Username -->
-    <div class="mb-4">
-      <label class="block mb-1 text-sm">ชื่อผู้ใช้</label>
-      <input id="username" type="text" class="w-full p-3 rounded-lg bg-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
+{{#> layout page="dashboard" title="Dashboard" script="dashboard"}}
+  {{! header }}
+  <div class="mt-6 mb-8.5 flex flex-col sm:flex-row items-start justify-between gap-5 md:mt-8 md:gap-6">
+    <div>
+      <h2 class="mb-2 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">Dashboard</h2>
+      <p class="mb-0 text-base text-subtle sm:text-lg">Hi, {{site.user.name}}. Welcome back to {{site.name}} Admin!</p>
     </div>
 
-    <!-- Password -->
-    <div class="mb-6">
-      <label class="block mb-1 text-sm">รหัสผ่าน</label>
-      <input id="password" type="password" class="w-full p-3 rounded-lg bg-slate-700 outline-none focus:ring-2 focus:ring-blue-500">
-    </div>
-
-    <!-- Login Button -->
-    <button onclick="login()" 
-      class="w-full bg-blue-600 hover:bg-blue-700 p-3 rounded-lg text-white font-semibold transition">
-      เข้าสู่ระบบ
-    </button>
-
-  </div>
-
-  <!-- Modal -->
-  <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-    <div class="bg-white text-black p-6 rounded-xl shadow-xl w-80 text-center">
-      <p id="modalMessage" class="mb-4"></p>
-      <button onclick="closeModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg">ปิด</button>
+    <div class="dropdown w-full sm:w-auto">
+      <button
+        type="button"
+        class="flex w-full items-center gap-4 rounded-[14px] bg-default py-4 ps-5 pe-5 text-start shadow-(--shadow-card) sm:w-73 sm:ps-6.5"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+      >
+        <span class="flex size-12 shrink-0 items-center justify-center rounded-[15px] bg-info-lighter text-info">
+          {{> icons/calendar-days size=26 class="stroke-[1.5]"}}
+        </span>
+        <span class="grow leading-tight">
+          <span class="block text-lg text-muted">Filter Periode</span>
+          <span class="mt-1 block text-xs whitespace-nowrap text-muted" data-period>17 April 2020 - 21 May 2020</span>
+        </span>
+        {{> icons/chevron-down size=26 class="stroke-[1.25] text-subtle"}}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end w-full sm:w-73">
+        <button type="button" class="dropdown-item" data-period-option>Last 7 days</button>
+        <button type="button" class="dropdown-item" data-period-option>Last 30 days</button>
+        <button type="button" class="dropdown-item active" data-period-option>17 April 2020 - 21 May 2020</button>
+      </div>
     </div>
   </div>
 
-<script>
+  {{! stat cards }}
+  <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 3xl:gap-8.5">
+    {{#each site.stats}}
+      <div class="card">
+        {{! content is a max-content block centered in the card (matches the design's ~70px inset at 1920) }}
+        <div class="card-body flex min-h-43 items-center justify-center">
+          <div class="flex w-max items-center gap-6.5 xl:flex-col xl:gap-4 xl:text-center 3xl:flex-row 3xl:gap-6.5 3xl:text-start">
+          <span class="flex size-21 shrink-0 items-center justify-center rounded-full bg-primary-lighter">
+            <img src="{{@root.root}}{{image}}" alt="" width="45" height="45" class="w-11.5" />
+          </span>
+          <div>
+            <p class="mb-0 text-[2.375rem] leading-none font-bold text-muted sm:text-[2.875rem]">{{value}}</p>
+            <p class="mt-2.5 mb-2.5 text-base whitespace-nowrap text-muted sm:text-lg">{{label}}</p>
+            <p class="mb-0 flex items-center gap-2 text-xs whitespace-nowrap text-subtle xl:justify-center 3xl:justify-start">
+              {{#if up}}
+                <span class="flex size-4 items-center justify-center rounded-full bg-primary-lighter text-primary">{{> icons/arrow-up size=10 class="stroke-3"}}</span>
+              {{else}}
+                <span class="flex size-4 items-center justify-center rounded-full bg-danger-lighter text-danger">{{> icons/arrow-down size=10 class="stroke-3"}}</span>
+              {{/if}}
+              {{change}} (30 days)
+            </p>
+          </div>
+          </div>
+        </div>
+      </div>
+    {{/each}}
+  </div>
 
-  // ====== CONFIG: URL ของ Apps Script ======
-  const API_URL = "https://script.google.com/macros/s/AKfycbyGo4vLEbJiDsiJ4b9d4njFjbJ-rVnaSGVT39VCjPBXiZyHz94mknnoJHkg15yjtLOi/exec";
+  {{! pies + chart order }}
+  <div class="mt-10 grid gap-10 2xl:grid-cols-2">
+    <div class="card">
+      <div class="card-body">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h3 class="card-title mb-0">Pie Chart</h3>
+          <div class="flex items-center gap-5">
+            <div class="form-check">
+              <label for="pieChart" class="form-check-input-wrapper p-1.5">
+                <input class="form-check-input" type="checkbox" id="pieChart" data-pie-toggle="chart" />
+              </label>
+              <label for="pieChart" class="form-check-label ms-1.5 text-base text-muted sm:text-lg">Chart</label>
+            </div>
+            <div class="form-check">
+              <label for="pieValue" class="form-check-input-wrapper p-1.5">
+                <input class="form-check-input form-check-danger" type="checkbox" id="pieValue" data-pie-toggle="value" checked />
+              </label>
+              <label for="pieValue" class="form-check-label ms-1.5 text-base text-muted sm:text-lg">Show Value</label>
+            </div>
+            {{> card-menu}}
+          </div>
+        </div>
+        <div class="mt-7 grid grid-cols-3 gap-4">
+          {{#each site.pies}}
+            <div class="text-center">
+              <div class="relative mx-auto aspect-square w-full max-w-40">
+                <div id="{{id}}" class="size-full" data-pie data-value="{{value}}" data-color="{{color}}" role="img" aria-label="{{label}}: {{value}}%"></div>
+                <span class="pointer-events-none absolute inset-[24%] flex items-center justify-center rounded-full bg-default text-sm font-semibold text-default shadow-[0_6px_14px_rgb(0_0_0/0.12)] sm:text-xl" data-pie-label>{{value}}%</span>
+              </div>
+              <p class="mt-3 mb-0 text-sm leading-snug font-medium text-default sm:mt-4 sm:text-lg">{{label}}</p>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    </div>
 
-  function showModal(msg) {
-    document.getElementById("modalMessage").innerText = msg;
-    document.getElementById("modal").classList.remove("hidden");
-  }
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
+          <div class="min-w-0">
+            <h3 class="card-title mb-2">Chart Order</h3>
+            <p class="card-subtitle mb-0 text-base">Orders received this week, Oct 18 – 24</p>
+          </div>
+          <button type="button" class="btn btn-outline-info shrink-0 bg-default">{{> icons/download size=22 class="stroke-[1.75]"}}Save Report</button>
+        </div>
+        <div id="orderChart" class="mt-4 min-h-44 grow" role="img" aria-label="Orders by day of the week"></div>
+      </div>
+    </div>
+  </div>
 
-  function closeModal() {
-    document.getElementById("modal").classList.add("hidden");
-  }
+  {{! total revenue + customer map }}
+  <div class="mt-10 grid gap-10 2xl:grid-cols-[1fr_28.4375rem]">
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h3 class="card-title mb-0">Total Revenue</h3>
+          <ul class="mb-0 flex list-none gap-6 ps-0 text-subtle">
+            <li class="flex items-center gap-2.5"><span class="size-4 rounded-full bg-info"></span>2020</li>
+            <li class="flex items-center gap-2.5"><span class="size-4 rounded-full bg-danger"></span>2021</li>
+          </ul>
+        </div>
+        <div id="revenueChart" class="mt-6 min-h-80 grow" role="img" aria-label="Revenue by month, 2020 and 2021"></div>
+      </div>
+    </div>
 
-async function login() {
-  const username = document.getElementById("username").value.trim();
-  const password = document.getElementById("password").value.trim();
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="card-title mb-0 whitespace-nowrap">Customer Map</h3>
+          <div class="dropdown">
+            <button type="button" class="btn btn-outline-neutral font-normal" data-bs-toggle="dropdown" aria-expanded="false" data-map-label>
+              Weekly <span class="h-0 w-0 border-x-[6px] border-t-[7px] border-x-transparent border-t-danger"></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <button type="button" class="dropdown-item active" data-map-option="weekly">Weekly</button>
+              <button type="button" class="dropdown-item" data-map-option="monthly">Monthly</button>
+            </div>
+          </div>
+        </div>
+        <div id="mapChart" class="mt-8 min-h-72 grow" role="img" aria-label="Customers per day"></div>
+      </div>
+    </div>
+  </div>
 
-  const formData = new FormData();
-  formData.append("username", username);
-  formData.append("password", password);
+  {{! customer reviews }}
+  <section class="mt-12">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <h2 class="mb-2.5 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2.125rem]">Customer Review</h2>
+        <p class="mb-0 text-base text-subtle sm:text-lg">What your guests are saying about their meals</p>
+      </div>
+      <div class="flex gap-4">
+        <button type="button" class="btn btn-square bg-default text-primary shadow-(--shadow-card) hover:bg-primary-lighter" data-review-scroll="-1" aria-label="Previous reviews">
+          {{> icons/chevron-left size=24 class="stroke-[1.75]"}}
+        </button>
+        <button type="button" class="btn btn-square bg-default text-primary shadow-(--shadow-card) hover:bg-primary-lighter" data-review-scroll="1" aria-label="Next reviews">
+          {{> icons/chevron-right size=24 class="stroke-[1.75]"}}
+        </button>
+      </div>
+    </div>
 
-  try {
-    const res = await fetch(API_URL + "?action=login", {
-      method: "POST",
-      body: formData
-    });
-
-    const data = await res.json();
-
-    if (data.success) {
-      sessionStorage.setItem("username", username);
-      window.location.href = "dashboard.html";
-    } else {
-      showModal(data.msg);
-    }
-
-  } catch (error) {
-    showModal("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
-  }
-}
-
-</script>
-
-</body>
-</html>
+    {{! the row bleeds past the right edge like the design; scroll-snap keeps cards aligned }}
+    <div class="-me-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pe-4 pb-8 [scrollbar-width:none] sm:-me-6 sm:mt-11 sm:gap-[7.8rem] sm:pe-24 lg:-me-12.5" data-review-row>
+      {{#each site.reviews}}
+        <article class="relative w-[calc(100vw-3rem)] max-w-[28.5rem] shrink-0 snap-start sm:w-[28.5rem]">
+          <div class="card h-full">
+            <div class="card-body sm:pe-52">
+              <div class="flex items-center gap-4 pe-24 sm:pe-0">
+                <img src="{{@root.root}}{{avatar}}" alt="" width="56" height="56" class="size-12 rounded-full object-cover sm:size-14" />
+                <div>
+                  <p class="mb-1 text-lg leading-tight text-muted sm:text-[1.375rem]">{{name}}</p>
+                  <p class="mb-0 text-sm text-subtle sm:text-base">{{time}}</p>
+                </div>
+              </div>
+              <p class="mt-6 mb-0 text-[0.9375rem] leading-[1.6] text-default">{{text}}</p>
+              <div class="mt-5 flex items-center gap-1.5">
+                {{#each stars}}
+                  {{#if this}}{{> icons/star size=18 class="fill-warning text-warning"}}{{else}}{{> icons/star size=18 class="fill-current text-subtle"}}{{/if}}
+                {{/each}}
+                <span class="ms-3 text-base text-default sm:text-lg">{{rating}}</span>
+              </div>
+            </div>
+          </div>
+          <img src="{{@root.root}}{{image}}" alt="" width="257" height="257" class="pointer-events-none absolute end-5 top-5 size-22 rounded-full object-cover drop-shadow-[0_10px_16px_rgb(0_0_0/0.18)] sm:end-0 sm:top-1/2 sm:size-[13.875rem] sm:translate-x-[4.2rem] sm:-translate-y-1/2 sm:drop-shadow-[0_18px_24px_rgb(0_0_0/0.18)]" />
+        </article>
+      {{/each}}
+    </div>
+  </section>
+{{/layout}}

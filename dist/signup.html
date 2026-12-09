@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign Up – Sedap</title>
+<meta name="description" content="Sedap — a restaurant admin dashboard template built with Hummingbird UI and Tailwind CSS." />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Poppins:wght@700&display=swap"
+/>
+    <script defer src="./assets/main-Bk9hPEKD.js"></script>
+    <link rel="stylesheet" href="./assets/main-DSZjyfop.css">
+  </head>
+  <body class="bg-subtle">
+    <main class="grid min-h-dvh lg:grid-cols-[minmax(0,40rem)_1fr]">
+      <aside class="relative hidden overflow-hidden bg-primary px-16 py-14 text-white lg:flex lg:flex-col">
+        <span class="absolute -end-28 -top-28 size-80 rounded-full bg-white/10" aria-hidden="true"></span>
+        <span class="absolute -bottom-40 -start-24 size-96 rounded-full bg-white/10" aria-hidden="true"></span>
+
+        <a href="index.html" class="relative font-brand text-[3.125rem] leading-none font-bold tracking-tight text-white no-underline">
+          Sedap<span class="text-warning">.</span>
+        </a>
+        <p class="relative mt-4 mb-0 text-lg text-white/70">Modern Admin Dashboard</p>
+
+        <div class="relative my-auto max-w-md">
+          <h2 class="mb-5 text-[2.5rem] leading-tight font-semibold text-white">Run your restaurant the smart way</h2>
+          <p class="mb-0 text-lg leading-relaxed text-white/80">Create a free account and start managing menus, orders and customers in minutes.</p>
+        </div>
+
+        <div class="relative flex items-end justify-between gap-6">
+          <p class="mb-0 text-sm text-white/70">&copy; 2026 Sedap Restaurant Admin Dashboard</p>
+          <img src="images/illustration.png" alt="" width="77" height="91" class="w-28" />
+        </div>
+      </aside>
+
+      <section class="flex items-center justify-center px-4 py-12 sm:px-6">
+        <div class="w-full max-w-[29rem]">
+          <div class="mb-10 text-center lg:hidden"><a href="index.html" class="inline-block font-brand text-[3.125rem] leading-none font-bold tracking-tight text-default no-underline">
+  Sedap<span class="text-primary">.</span>
+</a>
+</div>
+          <div class="card">
+            <div class="card-body">
+                <h1 class="mb-2 text-[2rem] leading-tight font-semibold text-muted">Sign Up</h1>
+  <p class="mb-8 text-lg text-subtle">Create your Sedap admin account.</p>
+
+  <form action="index.html" class="flex flex-col gap-5" novalidate>
+    <div class="form-field">
+      <label for="name" class="form-label text-muted">Full name</label>
+      <input type="text" class="form-control" id="name" name="name" placeholder="Samantha William" autocomplete="name" required />
+    </div>
+    <div class="form-field">
+      <label for="email" class="form-label text-muted">Email</label>
+      <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+    </div>
+    <div class="form-field">
+      <label for="password" class="form-label text-muted">Password</label>
+      <div class="input-group-icon">
+  <input type="password" class="form-control" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required />
+  <button type="button" class="form-control-icon-end flex cursor-pointer text-subtle hover:text-muted" data-password-toggle="#password" aria-label="Show password">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="stroke-[1.5] [[data-visible]_&amp;]:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></svg>    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="hidden stroke-[1.5] [[data-visible]_&amp;]:block" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></svg>  </button>
+</div>
+    </div>
+
+    <div class="form-check -ms-2.5">
+      <label for="terms" class="form-check-input-wrapper">
+        <input class="form-check-input" type="checkbox" id="terms" name="terms" required />
+      </label>
+      <label for="terms" class="form-check-label text-muted">
+        I agree to the <a href="#" class="link link-primary link-hover font-medium">Terms &amp; Privacy Policy</a>
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2 w-full">Create Account</button>
+  </form>
+
+  <p class="mt-8 mb-0 text-center text-muted">
+    Already have an account?
+    <a href="signin.html" class="link link-primary link-hover font-semibold">Sign In</a>
+  </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

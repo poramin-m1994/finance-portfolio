@@ -1,0 +1,234 @@
+@import 'tailwindcss';
+@import '@hummingbirdui/hummingbird';
+
+/* Light only: Hummingbird's dark palette follows the OS setting by default.
+ * Bind `dark` to a `.dark` class instead — Sedap never adds it, so dark mode stays off. */
+@custom-variant dark (&:where(.dark, .dark *));
+:root {
+  color-scheme: light;
+}
+
+/* classes built from data (site.json) — keep them in the CSS */
+@source inline('{bg-,text-}{primary,secondary,info,danger,warning}{,-lighter}');
+@source inline('{badge,btn-subtle}-{primary,secondary,info,danger,warning}');
+
+/*
+ * Sedap theme
+ * -----------
+ * Re-skins Hummingbird the documented way:
+ *   1. theme variables (@theme)  → colors, surfaces, text, borders, font, input/button scale
+ *   2. component variables       → .btn, .card, .form-control, .list-group, ... (unlayered on purpose:
+ *      Hummingbird sets them inside its utilities layer, so plain rules are what override them)
+ */
+@theme {
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-brand: 'Poppins', var(--font-sans);
+
+  /* brand colors; every "lighter" shade is the color at 15% */
+  --color-primary: #00b074;
+  --color-primary-lighter: --alpha(var(--color-primary) / 15%);
+  --color-primary-light: #4cc89e;
+  --color-primary-dark: #009663;
+  --color-primary-darker: #005a3b;
+
+  --color-secondary: #5e6c93;
+  --color-secondary-lighter: --alpha(var(--color-secondary) / 15%);
+  --color-secondary-light: #8e98b3;
+  --color-secondary-dark: #4b5776;
+  --color-secondary-darker: #2c3346;
+
+  --color-info: #2d9cdb;
+  --color-info-lighter: --alpha(var(--color-info) / 15%);
+  --color-info-light: #6cbae6;
+  --color-info-dark: #1f84bd;
+  --color-info-darker: #144f71;
+
+  --color-danger: #ff5b5b;
+  --color-danger-lighter: --alpha(var(--color-danger) / 15%);
+  --color-danger-light: #ff8c8c;
+  --color-danger-dark: #e64545;
+  --color-danger-darker: #8f2a2a;
+
+  --color-warning: #f7c604;
+  --color-warning-lighter: --alpha(var(--color-warning) / 15%);
+  --color-warning-light: #fad74f;
+  --color-warning-dark: #d6ab00;
+  --color-warning-darker: #7a6200;
+
+  --color-success: var(--color-primary);
+  --color-success-lighter: var(--color-primary-lighter);
+  --color-success-light: var(--color-primary-light);
+  --color-success-dark: var(--color-primary-dark);
+  --color-success-darker: var(--color-primary-darker);
+
+  /* surfaces */
+  --background-color-default: #ffffff;
+  --background-color-subtle: #f3f2f7;
+  --background-color-muted: #ebeaf1;
+  --background-color-highlight: #e3e2ea;
+  --background-color-emphasis: #d0d6de;
+
+  /* text */
+  --text-color-default: #333333;
+  --text-color-muted: #464255;
+  --text-color-subtle: #a3a3a3;
+  --text-color-highlight: #333333;
+  --text-color-emphasis: #000000;
+  --color-neutral: #333333;
+
+  /* borders */
+  --border-color-subtle: #f1f1f1;
+  --border-color-muted: #ebebeb;
+  --border-color-default: #ebebeb;
+  --border-color-highlight: #d0d6de;
+  --border-color-emphasis: #a3a3a3;
+
+  /* soft card shadow from the design */
+  --shadow-card: 0 4px 8px 0 rgb(0 0 0 / 0.04);
+
+  /* shared control scale for every button and input: 48px tall, 20px side padding, 14px corners
+     (16px text × 1.5 line height + 2 × 11px padding + 2 × 1px border = 48px) */
+  --control-height: 3rem;
+  --input-btn-font-size: var(--text-base);
+  --input-btn-border-radius: 14px;
+  --input-btn-padding-x: --spacing(5);
+  --input-btn-padding-y: 0.6875rem;
+  --input-btn-line-height: 1.5;
+
+  /* reboot: 16px body text */
+  --body-font-size: var(--text-base);
+
+  --sidebar-width: 21.5625rem; /* 345px */
+
+  /* extra-wide breakpoints for the 1920px design */
+  --breakpoint-3xl: 105rem; /* 1680px */
+}
+
+/* ---------- Components ----------
+ * Unlayered on purpose (see the note above). */
+
+/* Buttons: one height and padding for every button (text and square); ghost icon buttons stay compact */
+.btn {
+  --btn-font-size: var(--text-lg);
+  --btn-font-weight: var(--font-weight-semibold);
+  gap: --spacing(3);
+}
+.btn:not(.btn-icon, .btn-sm, .btn-lg) {
+  --btn-height: var(--control-height);
+  --btn-padding-x: var(--input-btn-padding-x);
+  --btn-padding-y: 0;
+}
+.btn-square:not(.btn-sm, .btn-lg) {
+  --btn-width: var(--control-height);
+  --btn-padding-x: 0;
+}
+/* the design's tinted buttons use the full color for the icon/text */
+.btn-subtle-primary {
+  --btn-color: var(--color-primary);
+}
+.btn-subtle-secondary {
+  --btn-color: var(--color-secondary);
+}
+.btn-subtle-info {
+  --btn-color: var(--color-info);
+}
+.btn-subtle-danger {
+  --btn-color: var(--color-danger);
+}
+.btn-subtle-warning {
+  --btn-color: var(--color-warning-dark);
+}
+.btn-outline-info {
+  --btn-border-color: var(--color-info);
+  --btn-hover-bg: var(--color-info-lighter);
+  --btn-hover-color: var(--color-info);
+}
+
+/* Cards: white, borderless, 14px corners, soft shadow */
+.card {
+  --card-bg: var(--background-color-default);
+  --card-color: var(--text-color-default);
+  --card-font-size: var(--body-font-size);
+  --card-border-width: 0;
+  --card-border-radius: 14px;
+  --card-padding-x: --spacing(6);
+  --card-padding-y: --spacing(6);
+  --card-title-color: var(--text-color-muted);
+  --card-title-font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-card);
+
+  @variant sm {
+    --card-padding-x: --spacing(8);
+    --card-padding-y: --spacing(8);
+  }
+}
+.card-title {
+  font-size: var(--text-xl);
+  line-height: 1.2;
+
+  @variant sm {
+    font-size: var(--text-2xl);
+  }
+}
+.card-subtitle {
+  font-size: var(--text-base);
+
+  @variant sm {
+    font-size: var(--text-lg);
+  }
+  font-weight: var(--font-weight-normal);
+  color: var(--text-color-subtle);
+}
+
+/* Inputs: white with a light border */
+.form-control {
+  --input-bg: var(--background-color-default);
+  --input-border-color: var(--border-color-default);
+  --input-hover-bg: var(--background-color-default);
+  --input-hover-border-color: var(--border-color-highlight);
+  --input-focus-bg: var(--background-color-default);
+  --input-focus-border-color: var(--color-primary);
+}
+.form-control::placeholder {
+  color: var(--text-color-subtle);
+}
+/* inputs with an icon: icon sits on the 20px side padding, text clears it by 8px */
+.input-group-icon {
+  --input-icon-padding: calc(var(--input-btn-padding-x) + 1.25rem + --spacing(2));
+}
+
+/* Sidebar nav: 54px rows, 8px corners, muted text, mint active row */
+.list-group {
+  --list-group-bg: transparent;
+  --list-group-padding-y: 0;
+  --list-group-item-padding-x: --spacing(5);
+  --list-group-item-padding-y: 0;
+  --list-group-item-font-size: var(--text-lg);
+  --list-group-color: var(--text-color-muted);
+  --list-group-action-color: var(--text-color-muted);
+  --list-group-hover-bg: var(--background-color-subtle);
+  --list-group-hover-color: var(--text-color-muted);
+  --list-group-active-bg: var(--color-primary-lighter);
+  --list-group-active-color: var(--color-primary);
+  --list-group-disabled-color: var(--text-color-subtle);
+}
+
+/* Checkboxes: 20px with 4px corners */
+.form-check-input {
+  --form-check-input-with: 1.25rem;
+  --form-check-input-height: 1.25rem;
+  --form-check-input-border-radius: 4px;
+}
+.form-check-input:not(:checked) {
+  --form-check-input-border-color: var(--text-color-subtle);
+}
+
+.dropdown-menu {
+  --dropdown-font-size: var(--text-base);
+  --dropdown-border-radius: 14px;
+  --dropdown-box-shadow: 0 8px 24px 0 rgb(0 0 0 / 0.1);
+}
+
+.offcanvas-backdrop {
+  z-index: 40;
+}

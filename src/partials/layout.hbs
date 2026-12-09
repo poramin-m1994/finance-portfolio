@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    {{> head}}
+  </head>
+  <body class="bg-subtle">
+    <div class="lg:grid lg:grid-cols-[var(--sidebar-width)_1fr]">
+      {{> sidebar}}
+      <div class="min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:ps-14 lg:pe-12.5 lg:pt-10.5">
+        {{> topbar}}
+        <main>
+          {{> @partial-block}}
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/src/js/main.js"></script>
+    {{#if script}}<script type="module" src="/src/js/{{script}}.js"></script>{{/if}}
+  </body>
+</html>

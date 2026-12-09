@@ -1,0 +1,80 @@
+<aside
+  class="offcanvas-lg offcanvas-start w-(--sidebar-width) bg-default lg:sticky lg:top-0 lg:h-dvh"
+  tabindex="-1"
+  id="sidebar"
+  aria-label="Main navigation"
+>
+  <div class="flex h-full flex-col overflow-y-auto pb-8">
+    {{! brand }}
+    <div class="flex items-start justify-between ps-12.5 pe-6 pt-13">
+      <div>
+        {{> logo}}
+        <p class="mt-4 mb-0 text-lg text-subtle">{{@root.site.tagline}}</p>
+      </div>
+      <button type="button" class="btn btn-icon -me-2 text-muted lg:hidden" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close navigation">
+        {{> icons/x size=22}}
+      </button>
+    </div>
+
+    {{! navigation }}
+    <nav class="mt-19 ps-12.5 pe-11.5">
+      <div class="list-group gap-3">
+        {{#each @root.site.nav}}
+          {{#if children}}
+            {{! always-open group (Authentication) }}
+            <div class="list-group-item flex h-13.5 items-center gap-6.5 rounded-lg border-0">
+              {{> (concat 'icons/' icon) class="shrink-0 stroke-[1.5]"}}
+              <span>{{name}}</span>
+            </div>
+            {{#each children}}
+              <a href="{{@root.root}}{{href}}" class="list-group-item list-group-item-action -mt-2 flex h-11 items-center rounded-lg border-0 ps-[4.0625rem] text-base">
+                {{name}}
+              </a>
+            {{/each}}
+          {{else if href}}
+            <a
+              href="{{@root.root}}{{href}}"
+              class="list-group-item list-group-item-action relative flex h-13.5 items-center gap-6.5 rounded-lg border-0 {{#if (eq page ../page)}}active font-bold{{/if}}"
+              {{#if (eq page ../page)}}aria-current="page"{{/if}}
+            >
+              {{#if (eq page ../page)}}
+                {{! the green marker on the window edge }}
+                <span class="absolute -start-12.5 top-1.5 bottom-1.5 w-1.5 rounded-e-md bg-primary" aria-hidden="true"></span>
+              {{/if}}
+              {{> (concat 'icons/' icon) class="shrink-0 stroke-[1.5]"}}
+              <span>{{name}}</span>
+            </a>
+          {{else}}
+            {{! no page yet: Hummingbird's disabled list item }}
+            <span class="list-group-item disabled flex h-13.5 items-center gap-6.5 rounded-lg border-0" aria-disabled="true">
+              {{> (concat 'icons/' icon) class="shrink-0 stroke-[1.5]"}}
+              <span>{{name}}</span>
+            </span>
+          {{/if}}
+        {{/each}}
+      </div>
+    </nav>
+
+    {{! promo }}
+    <div class="ms-11.5 me-10.5 mt-16">
+      <div class="relative flex items-center overflow-hidden rounded-lg bg-primary px-7 py-7 shadow-[0_20px_30px_-10px_rgb(0_0_0/0.18)]">
+        <div class="relative z-1 max-w-36">
+          <p class="mb-4 text-xs leading-[1.75] text-white">Please, organize your menus through button bellow!</p>
+          <a href="#" class="btn bg-default text-muted hover:bg-default/90">+Add Menus</a>
+        </div>
+        <img src="{{@root.root}}images/illustration.png" alt="" width="77" height="91" class="absolute end-5 top-1/2 -translate-y-1/2" />
+      </div>
+    </div>
+
+    {{! credits }}
+    <div class="mt-16 ps-12.5 pe-6 text-xs leading-relaxed">
+      <p class="mb-0 font-bold text-muted/70">Sedap Restaurant Admin Dashboard</p>
+      <p class="mb-5 text-subtle">&copy; {{year}} All Rights Reserved</p>
+      <p class="mb-1 text-subtle">Designed by Peterdraw</p>
+      <p class="mb-0 flex items-center gap-1 text-subtle">
+        Made with {{> icons/heart size=14 class="fill-danger text-danger"}}<span class="sr-only">love</span> by
+        <a href="https://themewagon.com" target="_blank" rel="noopener" class="link link-hover text-subtle">ThemeWagon</a>
+      </p>
+    </div>
+  </div>
+</aside>

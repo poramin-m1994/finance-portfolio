@@ -1,0 +1,71 @@
+{{! On phones the top bar is a compact sticky app bar; from md up it's the inline bar from the design }}
+<div class="sticky top-0 z-20 -mx-4 -mt-6 bg-default px-4 py-3 shadow-(--shadow-card) sm:-mx-6 sm:px-6 md:static md:mx-0 md:mt-0 md:bg-transparent md:p-0 md:shadow-none">
+  <header class="flex items-center gap-3 lg:gap-12">
+    <button type="button" class="btn btn-icon -ms-2 text-muted lg:hidden" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open navigation">
+      {{> icons/menu size=24}}
+    </button>
+    <a href="{{@root.root}}index.html" class="font-brand text-2xl leading-none font-bold tracking-tight text-default no-underline md:hidden">
+      {{@root.site.name}}<span class="text-primary">.</span>
+    </a>
+    <h1 class="sr-only">{{title}}</h1>
+
+    <form class="hidden min-w-0 grow md:block" role="search" action="#">
+      <div class="input-group-icon">
+        <input type="search" class="form-control bg-[#fdfdfd]" placeholder="Search here" aria-label="Search" />
+        {{> icons/search size=20 class="form-control-icon-end stroke-[1.75] text-subtle"}}
+      </div>
+    </form>
+
+    <div class="ms-auto flex shrink-0 items-center gap-3 sm:gap-4 xl:gap-7.5">
+      {{! phones: search opens below the bar }}
+      <button
+        type="button"
+        class="btn btn-square btn-subtle-neutral text-muted md:hidden"
+        data-bs-toggle="collapse"
+        data-bs-target="#mobileSearch"
+        aria-expanded="false"
+        aria-controls="mobileSearch"
+        aria-label="Search"
+      >
+        {{> icons/search size=20 class="stroke-[1.75]"}}
+      </button>
+
+      {{#each @root.site.notifications}}
+        <a
+          href="#"
+          class="btn btn-square btn-subtle-{{color}} relative shrink-0 {{#unless @first}}max-sm:hidden{{/unless}}"
+          aria-label="{{label}} ({{count}})"
+        >
+          {{> (concat 'icons/' icon) size=22 class="stroke-[1.5]"}}
+          <span class="absolute -end-2 -top-2 flex size-5.5 items-center justify-center rounded-full border-[3px] border-default bg-{{color}} text-[0.625rem] text-white sm:size-6 sm:text-[0.6875rem] md:border-subtle">{{count}}</span>
+        </a>
+      {{/each}}
+
+      <span class="hidden h-14 w-px bg-highlight xl:ms-4 xl:block" aria-hidden="true"></span>
+
+      <div class="dropdown">
+        <button type="button" class="flex items-center gap-5 text-start" data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="hidden text-base whitespace-nowrap text-muted xl:inline">Hello, <b class="font-semibold">{{@root.site.user.name}}</b></span>
+          <div class="avatar size-10 sm:size-14">
+            <img src="{{@root.root}}{{@root.site.user.avatar}}" alt="Avatar" class="rounded-full" />
+          </div>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="#">Profile</a>
+          <a class="dropdown-item" href="#">Settings</a>
+          <hr class="dropdown-divider" />
+          <a class="dropdown-item" href="{{@root.root}}signin.html">Sign out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="collapse md:hidden" id="mobileSearch">
+    <form class="pt-3" role="search" action="#">
+      <div class="input-group-icon">
+        <input type="search" class="form-control" placeholder="Search here" aria-label="Search" />
+        {{> icons/search size=20 class="form-control-icon-end stroke-[1.75] text-subtle"}}
+      </div>
+    </form>
+  </div>
+</div>
