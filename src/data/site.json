@@ -1,11 +1,7 @@
 {
-  "name": "Sedap",
-  "tagline": "Modern Admin Dashboard",
-  "description": "Sedap — a restaurant admin dashboard template built with Hummingbird UI and Tailwind CSS.",
-  "user": {
-    "name": "Samantha",
-    "avatar": "images/placeholder.png"
-  },
+  "name": "FundPort",
+  "tagline": "Mutual Fund Tracker",
+  "description": "Mutual Fund Portfolio Tracker powered by Firebase.",
   "nav": [
     {
       "page": "dashboard",
@@ -14,178 +10,16 @@
       "href": "index.html"
     },
     {
-      "name": "Authentication",
-      "icon": "lock-keyhole",
-      "children": [
-        {
-          "page": "signin",
-          "name": "Sign In",
-          "href": "signin.html"
-        },
-        {
-          "page": "signup",
-          "name": "Sign Up",
-          "href": "signup.html"
-        }
-      ]
+      "page": "transactions",
+      "name": "Transactions",
+      "icon": "align-left",
+      "href": "transactions.html"
     },
     {
-      "name": "Order List",
-      "icon": "align-left"
-    },
-    {
-      "name": "Order Detail",
-      "icon": "file"
-    },
-    {
-      "name": "Customer",
-      "icon": "user-round-search"
-    },
-    {
-      "name": "Analytics",
-      "icon": "chart-column"
-    },
-    {
-      "name": "Reviews",
-      "icon": "pencil"
-    },
-    {
-      "name": "Foods",
-      "icon": "coffee"
-    },
-    {
-      "name": "Food Detail",
-      "icon": "square-pen"
-    },
-    {
-      "name": "Customer Detail",
-      "icon": "user-round"
-    },
-    {
-      "name": "Calendar",
-      "icon": "calendar"
-    },
-    {
-      "name": "Chat",
-      "icon": "message-square-more"
-    },
-    {
-      "name": "Wallet",
-      "icon": "wallet"
-    }
-  ],
-  "notifications": [
-    {
-      "icon": "bell",
-      "color": "info",
-      "count": 21,
-      "label": "Notifications"
-    },
-    {
-      "icon": "message-square-more",
-      "color": "info",
-      "count": 53,
-      "label": "Messages"
-    },
-    {
-      "icon": "gift",
-      "color": "secondary",
-      "count": 15,
-      "label": "Gifts"
-    },
-    {
-      "icon": "settings",
-      "color": "danger",
-      "count": 19,
-      "label": "Settings"
-    }
-  ],
-  "stats": [
-    {
-      "value": "75",
-      "label": "Total Orders",
-      "image": "images/icon-1.svg",
-      "change": "4%",
-      "up": true
-    },
-    {
-      "value": "357",
-      "label": "Total Delivered",
-      "image": "images/icon-2.svg",
-      "change": "4%",
-      "up": true
-    },
-    {
-      "value": "65",
-      "label": "Total Canceled",
-      "image": "images/icon-3.svg",
-      "change": "25%",
-      "up": false
-    },
-    {
-      "value": "$128",
-      "label": "Total Revenue",
-      "image": "images/icon-4.svg",
-      "change": "12%",
-      "up": false
-    }
-  ],
-  "pies": [
-    {
-      "id": "pieOrder",
-      "label": "Total Order",
-      "value": 81,
-      "color": "danger"
-    },
-    {
-      "id": "pieGrowth",
-      "label": "Customer Growth",
-      "value": 22,
-      "color": "primary"
-    },
-    {
-      "id": "pieRevenue",
-      "label": "Total Revenue",
-      "value": 62,
-      "color": "info"
-    }
-  ],
-  "reviews": [
-    {
-      "name": "Jons Sena",
-      "time": "2 days ago",
-      "text": "The spicy shrimp noodles were fresh and full of flavor, and delivery arrived hot and right on time.",
-      "rating": "4.5",
-      "stars": [1, 1, 1, 1, 0],
-      "image": "images/item-1.png",
-      "avatar": "images/avatars/jons.webp"
-    },
-    {
-      "name": "Sofia",
-      "time": "2 days ago",
-      "text": "Loved the egg and mushroom bowl. Generous portion, though I wish there were a few more vegetarian options.",
-      "rating": "4.0",
-      "stars": [1, 1, 1, 1, 0],
-      "image": "images/item-2.png",
-      "avatar": "images/avatars/sofia.webp"
-    },
-    {
-      "name": "Anandreansyah",
-      "time": "2 days ago",
-      "text": "Ordered for the whole office and every dish was a hit. Easy to order and the packaging kept everything warm.",
-      "rating": "4.5",
-      "stars": [1, 1, 1, 1, 0],
-      "image": "images/item-1.png",
-      "avatar": "images/avatars/anandreansyah.webp"
-    },
-    {
-      "name": "Rahul Mehta",
-      "time": "3 days ago",
-      "text": "Best noodle soup in town. Friendly staff, quick service and the broth tastes homemade every single time.",
-      "rating": "5.0",
-      "stars": [1, 1, 1, 1, 1],
-      "image": "images/item-2.png",
-      "avatar": "images/avatars/rahul.webp"
+      "page": "funds",
+      "name": "Funds",
+      "icon": "wallet",
+      "href": "funds.html"
     }
   ]
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
   <head>
     {{> head}}
   </head>
@@ -13,16 +13,30 @@
         <a href="{{@root.root}}index.html" class="relative font-brand text-[3.125rem] leading-none font-bold tracking-tight text-white no-underline">
           {{@root.site.name}}<span class="text-warning">.</span>
         </a>
-        <p class="relative mt-4 mb-0 text-lg text-white/70">{{@root.site.tagline}}</p>
+        <p class="relative mt-4 mb-0 text-lg text-white/80">{{@root.site.tagline}}</p>
 
         <div class="relative my-auto max-w-md">
-          <h2 class="mb-5 text-[2.5rem] leading-tight font-semibold text-white">{{panelTitle}}</h2>
-          <p class="mb-0 text-lg leading-relaxed text-white/80">{{panelText}}</p>
+          <h2 class="mb-5 text-[2.25rem] leading-snug font-semibold text-white">{{panelTitle}}</h2>
+          <p class="mb-0 text-lg leading-relaxed text-white/85">{{panelText}}</p>
+
+          <div class="mt-10 grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-xl bg-white/12 px-3 py-4 backdrop-blur-xs">
+              <p class="mb-1 text-lg font-bold text-white">NAV</p>
+              <p class="mb-0 text-xs text-white/80">อัปเดตอัตโนมัติ</p>
+            </div>
+            <div class="rounded-xl bg-white/12 px-3 py-4 backdrop-blur-xs">
+              <p class="mb-1 text-lg font-bold text-white">CSV</p>
+              <p class="mb-0 text-xs text-white/80">นำเข้าได้ทันที</p>
+            </div>
+            <div class="rounded-xl bg-white/12 px-3 py-4 backdrop-blur-xs">
+              <p class="mb-1 text-lg font-bold text-white">P/L</p>
+              <p class="mb-0 text-xs text-white/80">แยกเงินต้น/ปันผล</p>
+            </div>
+          </div>
         </div>
 
         <div class="relative flex items-end justify-between gap-6">
-          <p class="mb-0 text-sm text-white/70">&copy; {{year}} {{@root.site.name}} Restaurant Admin Dashboard</p>
-          <img src="{{@root.root}}images/illustration.png" alt="" width="77" height="91" class="w-28" />
+          <p class="mb-0 text-sm text-white/75">&copy; {{year}} {{@root.site.name}} &bull; Mutual Fund Portfolio Tracker</p>
         </div>
       </aside>
 
@@ -39,5 +53,6 @@
       </section>
     </main>
     <script type="module" src="/src/js/main.js"></script>
+    {{#if script}}<script type="module" src="/src/js/{{script}}.js"></script>{{/if}}
   </body>
 </html>
