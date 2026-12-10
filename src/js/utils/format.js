@@ -34,6 +34,33 @@ export function formatTHB(v) {
   return `${sign}฿${formatNumber(Math.abs(n), 2)}`;
 }
 
+export function formatUSD(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '$0.00';
+  const sign = n < 0 ? '-' : '';
+  return `${sign}$${formatNumber(Math.abs(n), 2)}`;
+}
+
+export function formatStockPrice(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '$0.00';
+  const sign = n < 0 ? '-' : '';
+  return `${sign}$${formatNumber(Math.abs(n), 2)}`;
+}
+
+export function formatShares(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '0';
+  return n.toLocaleString('th-TH', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 6,
+  });
+}
+
+export function formatFxRate(v) {
+  return formatNumber(v, 2);
+}
+
 export function formatNav(v) {
   return formatNumber(v, 4);
 }

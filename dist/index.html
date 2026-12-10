@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dashboard – FundPort</title>
-<meta name="description" content="Mutual Fund Portfolio Tracker powered by Firebase." />
+<title>สัดส่วนการลงทุน – FundPort</title>
+<meta name="description" content="Multi-Asset Portfolio Tracker powered by Firebase." />
 <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,12 +22,19 @@
     } catch (_) {}
   })();
 </script>
-    <script type="module" crossorigin src="./assets/index-CoJWYSm1.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/auth--aPYF1Ri.js">
-    <link rel="modulepreload" crossorigin href="./assets/format-DpsRa16o.js">
-    <link rel="modulepreload" crossorigin href="./assets/portfolio.calc-D_8ODsjL.js">
-    <link rel="modulepreload" crossorigin href="./assets/nav.service-C6d3x3el.js">
-    <link rel="stylesheet" crossorigin href="./assets/auth-1qMq9okN.css">
+    <script type="module" crossorigin src="./assets/index-DZAbH6Ho.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/auth-yBfdeGkp.js">
+    <link rel="modulepreload" crossorigin href="./assets/installCanvasRenderer-Bt9UIdTx.js">
+    <link rel="modulepreload" crossorigin href="./assets/format-DpgofKLC.js">
+    <link rel="modulepreload" crossorigin href="./assets/funds.service-C6Kn7kTW.js">
+    <link rel="modulepreload" crossorigin href="./assets/transaction.dto-CzGCViBg.js">
+    <link rel="modulepreload" crossorigin href="./assets/portfolio.calc-JfHnwrsr.js">
+    <link rel="modulepreload" crossorigin href="./assets/price-cache-DqUTCPsU.js">
+    <link rel="modulepreload" crossorigin href="./assets/nav.service-DoGTcvfX.js">
+    <link rel="modulepreload" crossorigin href="./assets/fx.service-BHJaQnW5.js">
+    <link rel="modulepreload" crossorigin href="./assets/us-portfolio.calc-BeDa7Dpa.js">
+    <link rel="modulepreload" crossorigin href="./assets/us-price.service-CsNO2r8_.js">
+    <link rel="stylesheet" crossorigin href="./assets/auth-DKfrs4IB.css">
   </head>
   <body class="bg-subtle">
     <div id="auth-loading" class="fixed inset-0 z-50 flex items-center justify-center bg-subtle">
@@ -45,63 +52,118 @@
   aria-label="Main navigation"
 >
   <div class="flex h-full flex-col overflow-y-auto pb-8">
-    <div class="flex items-start justify-between ps-12.5 pe-6 pt-13">
+    <div class="flex items-start justify-between ps-12.5 pe-6 pt-10">
       <div>
         <a href="index.html" class="inline-block font-brand text-[3.125rem] leading-none font-bold tracking-tight text-default no-underline">
   FundPort<span class="text-primary">.</span>
 </a>
-        <p class="mt-4 mb-0 text-lg text-subtle">Mutual Fund Tracker</p>
+        <p class="mt-3 mb-0 text-base text-subtle">Multi-Asset Portfolio Tracker</p>
       </div>
       <button type="button" class="btn btn-icon -me-2 text-muted lg:hidden" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close navigation">
         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>      </button>
     </div>
 
-    <nav class="mt-14 ps-12.5 pe-11.5">
-      <div class="list-group gap-3">
-          <a
-            href="index.html"
-            class="list-group-item list-group-item-action relative flex h-13.5 items-center gap-6.5 rounded-lg border-0 active font-bold"
-            aria-current="page"
-          >
-              <span class="absolute -start-12.5 top-1.5 bottom-1.5 w-1.5 rounded-e-md bg-primary" aria-hidden="true"></span>
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>            <span>Dashboard</span>
-          </a>
-          <a
-            href="transactions.html"
-            class="list-group-item list-group-item-action relative flex h-13.5 items-center gap-6.5 rounded-lg border-0 "
-            
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></svg>            <span>Transactions</span>
-          </a>
-          <a
-            href="funds.html"
-            class="list-group-item list-group-item-action relative flex h-13.5 items-center gap-6.5 rounded-lg border-0 "
-            
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>            <span>Funds</span>
-          </a>
-      </div>
+    <nav class="mt-8 flex flex-col gap-6 ps-12.5 pe-10">
+        <div>
+          <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
+            ภาพรวม
+          </p>
+          <div class="list-group gap-1.5">
+              <a
+                href="index.html"
+                class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base active font-bold"
+                aria-current="page"
+              >
+                  <span class="absolute -start-12.5 top-1.5 bottom-1.5 w-1.5 rounded-e-md bg-primary" aria-hidden="true"></span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>                <span class="truncate">สัดส่วนการลงทุน</span>
+              </a>
+          </div>
+        </div>
+        <div>
+          <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
+            กองทุนรวม
+          </p>
+          <div class="list-group gap-1.5">
+              <a
+                href="funds-dashboard.html"
+                class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
+                
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>                <span class="truncate">Dashboard กองทุน</span>
+              </a>
+              <a
+                href="transactions.html"
+                class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
+                
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></svg>                <span class="truncate">รายการซื้อขายกองทุน</span>
+              </a>
+              <a
+                href="funds.html"
+                class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
+                
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>                <span class="truncate">จัดการกองทุน</span>
+              </a>
+          </div>
+        </div>
+        <div>
+          <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
+            หุ้นสหรัฐฯ
+          </p>
+          <div class="list-group gap-1.5">
+              <a
+                href="us-dashboard.html"
+                class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
+                
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>                <span class="truncate">Dashboard หุ้นสหรัฐฯ</span>
+              </a>
+              <a
+                href="us-transactions.html"
+                class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
+                
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></svg>                <span class="truncate">รายการซื้อขายหุ้นสหรัฐฯ</span>
+              </a>
+              <a
+                href="us-stocks.html"
+                class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
+                
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="shrink-0 stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>                <span class="truncate">จัดการหุ้นสหรัฐฯ</span>
+              </a>
+          </div>
+        </div>
     </nav>
 
-    <div class="ms-11.5 me-10.5 mt-14">
-      <div class="relative overflow-hidden rounded-xl bg-primary px-6 py-6 shadow-[0_20px_30px_-10px_rgb(0_176_116/0.28)]">
+    <div class="ms-11.5 me-10 mt-8">
+      <div class="relative overflow-hidden rounded-xl bg-primary px-5 py-5 shadow-[0_20px_30px_-10px_rgb(0_176_116/0.28)]">
         <span class="pointer-events-none absolute -end-8 -top-8 size-24 rounded-full bg-white/15" aria-hidden="true"></span>
         <span class="pointer-events-none absolute -bottom-10 -start-6 size-24 rounded-full bg-white/10" aria-hidden="true"></span>
         <div class="relative z-1">
-          <p class="mb-4 text-sm leading-relaxed text-white/95">
+          <p class="mb-3.5 text-sm leading-relaxed text-white/95">
             บันทึกรายการซื้อ-ขาย หรือนำเข้าข้อมูลจากไฟล์ CSV ได้ทันที
           </p>
-          <a
-            href="transactions.html"
-            class="btn w-full justify-center bg-default text-sm font-semibold text-primary hover:bg-default/95"
-          >
-            + บันทึกรายการซื้อ/ขาย
-          </a>
+          <div class="flex flex-col gap-2">
+            <a
+              href="transactions.html"
+              class="btn btn-sm h-10 w-full justify-center rounded-lg bg-default text-sm font-semibold text-primary hover:bg-default/95"
+            >
+              + ซื้อขายกองทุน
+            </a>
+            <a
+              href="us-transactions.html"
+              class="btn btn-sm h-10 w-full justify-center rounded-lg border border-white/35 bg-white/15 text-sm font-semibold text-white hover:bg-white/25"
+            >
+              + ซื้อขายหุ้นสหรัฐฯ
+            </a>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="mt-auto pt-12 ps-12.5 pe-6 text-xs leading-relaxed">
+    <div class="mt-auto pt-8 ps-12.5 pe-6 text-xs leading-relaxed">
       <p class="mb-0 font-semibold text-muted/80">FundPort &bull; Firebase Portfolio</p>
       <p class="mt-1 mb-0 text-subtle">&copy; 2026 All Rights Reserved</p>
     </div>
@@ -128,7 +190,7 @@
         FundPort<span class="text-primary">.</span>
       </a>
 
-      <h1 class="mb-0 hidden truncate text-2xl font-bold text-muted md:block">Dashboard</h1>
+      <h1 class="mb-0 hidden truncate text-2xl font-bold text-muted md:block">สัดส่วนการลงทุน</h1>
     </div>
 
     <div class="ms-auto flex shrink-0 items-center gap-3">
@@ -230,7 +292,7 @@
             <div class="mt-6 mb-8 flex flex-col items-start justify-between gap-5 md:mt-8 xl:flex-row xl:items-center xl:gap-6">
     <div>
       <div class="mb-1.5 flex flex-wrap items-center gap-3">
-        <h2 class="mb-0 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">ภาพรวมพอร์ตกองทุน</h2>
+        <h2 class="mb-0 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">ภาพรวมสัดส่วนการลงทุน</h2>
         <button
           type="button"
           id="togglePrivacyBtn"
@@ -277,29 +339,30 @@
         </button>
       </div>
       <p class="mb-0 text-sm text-subtle sm:text-base">
-        อัปเดตราคา NAV ล่าสุด: <span id="lastNavUpdate" class="font-medium text-muted">—</span>
+        สรุปพอร์ตการลงทุนรวมทุกประเภทสินทรัพย์ในหน่วยเงินบาท (THB) &bull; อัปเดตล่าสุด:
+        <span id="overviewLastUpdate" class="font-medium text-muted">—</span>
       </p>
     </div>
 
     <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-      <div class="relative w-full sm:w-52">
-        <label for="platformFilter" class="sr-only">กรองตามแพลตฟอร์ม</label>
-        <select
-          id="platformFilter"
-          class="form-select h-12 w-full rounded-[14px] border border-default bg-default ps-4 pe-10 text-base font-medium text-muted shadow-(--shadow-card) focus:border-primary focus:outline-none"
-          aria-label="กรองตามแพลตฟอร์ม"
-        >
-          <option value="ALL">ทุกแพลตฟอร์ม</option>
-        </select>
-      </div>
+      <a
+        href="us-stocks.html"
+        id="fxRateBadge"
+        class="inline-flex h-12 items-center justify-center gap-2.5 rounded-[14px] border border-default bg-default px-4 text-sm font-medium text-muted no-underline shadow-(--shadow-card) transition-colors hover:border-info/50 hover:bg-muted/40"
+        title="อัตราแลกเปลี่ยน USD/THB ปัจจุบัน (คลิกเพื่อจัดการ)"
+      >
+        <span class="flex size-7 items-center justify-center rounded-full bg-info-lighter text-xs font-bold text-info">$</span>
+        <span class="text-subtle">USD/THB</span>
+        <span id="fxRateBadgeValue" class="font-bold text-muted tabular-nums">—</span>
+      </a>
 
       <button
         type="button"
-        id="syncNavBtn"
+        id="syncAllBtn"
         class="btn btn-primary shrink-0 justify-center text-base shadow-(--shadow-card)"
       >
         <svg
-          id="syncNavIcon"
+          id="syncAllIcon"
           xmlns="http://www.w3.org/2000/svg"
           width="20"
           height="20"
@@ -317,7 +380,7 @@
           <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
           <path d="M16 16h5v5" />
         </svg>
-        <span id="syncNavBtnText">อัปเดตราคา NAV</span>
+        <span id="syncAllBtnText">อัปเดตราคาทั้งหมด</span>
       </button>
     </div>
   </div>
@@ -328,9 +391,9 @@
         <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
           <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" class="stroke-[1.75]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>        </span>
         <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">มูลค่าพอร์ตปัจจุบัน</p>
-          <p id="statMarketValue" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
-          <p id="statFundCount" class="mb-0 text-xs font-medium text-subtle">0 กองทุน</p>
+          <p class="mb-1 text-sm font-medium text-subtle">มูลค่าพอร์ตรวมทั้งหมด</p>
+          <p id="statTotalMarketValue" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p id="statAssetTypesCount" class="mb-0 text-xs font-medium text-subtle">0 ประเภทสินทรัพย์</p>
         </div>
       </div>
     </div>
@@ -340,30 +403,16 @@
         <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-info-lighter text-info">
           <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" class="stroke-[1.75]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>        </span>
         <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">เงินต้นจริง</p>
-          <p id="statPrincipal" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
-          <p id="statPrincipalRatio" class="mb-0 text-xs font-medium text-subtle">0.00% ของเงินลงทุนรวม</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-body flex items-center gap-5">
-        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-warning-lighter text-warning-dark">
-          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" class="stroke-[1.75]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></svg>        </span>
-        <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">เงินลงทุนรวม</p>
+          <p class="mb-1 text-sm font-medium text-subtle">เงินลงทุนรวมทั้งหมด</p>
           <p id="statTotalInvested" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
-          <p class="mb-0 text-xs font-medium text-subtle">
-            ปันผลลงทุนต่อ: <span id="statDividendReinvest" class="text-muted">฿0.00</span>
-          </p>
+          <p id="statTotalInvestedSub" class="mb-0 truncate text-xs font-medium text-subtle">ต้นทุนรวมในหน่วยบาท</p>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-body flex items-center gap-5">
-        <span id="statNetPLIcon" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+        <span id="statTotalNetPLIcon" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="28"
@@ -381,11 +430,23 @@
           </svg>
         </span>
         <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">กำไร/ขาดทุนสุทธิ</p>
-          <p id="statNetPL" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p class="mb-1 text-sm font-medium text-subtle">กำไร/ขาดทุนสุทธิรวม</p>
+          <p id="statTotalNetPL" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
           <p class="mb-0 flex items-center gap-1.5 text-xs font-semibold">
-            <span id="statNetPLPercent" class="inline-flex items-center rounded-full bg-primary-lighter px-2 py-0.5 text-primary">0.00%</span>
+            <span id="statTotalNetPLPercent" class="inline-flex items-center rounded-full bg-primary-lighter px-2 py-0.5 text-primary">0.00%</span>
           </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-warning-lighter text-warning-dark">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" class="stroke-[1.75]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></svg>        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">สินทรัพย์ที่ถือทั้งหมด</p>
+          <p id="statTotalAssetsCount" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">0 รายการ</p>
+          <p id="statTotalAssetsDetail" class="mb-0 truncate text-xs font-medium text-subtle">กองทุน 0 &bull; หุ้นสหรัฐฯ 0</p>
         </div>
       </div>
     </div>
@@ -396,16 +457,16 @@
       <div class="card-body flex flex-col">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="card-title mb-1">สัดส่วนกองทุน</h3>
-            <p class="card-subtitle mb-0 text-sm">Portfolio Allocation ตามมูลค่าตลาดปัจจุบัน</p>
+            <h3 class="card-title mb-1">สัดส่วนตามประเภทสินทรัพย์</h3>
+            <p class="card-subtitle mb-0 text-sm">Asset Type Allocation (กองทุนรวม vs หุ้นสหรัฐฯ)</p>
           </div>
         </div>
-        <div id="allocationChart" class="mt-4 h-80 w-full" role="img" aria-label="สัดส่วนกองทุน"></div>
-        <div id="allocationEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+        <div id="overviewAllocationChart" class="mt-4 h-80 w-full" role="img" aria-label="สัดส่วนตามประเภทสินทรัพย์"></div>
+        <div id="overviewAllocationEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
           <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
             <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" class="stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>          </span>
-          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีข้อมูลสัดส่วนกองทุน</p>
-          <p class="mb-0 text-sm">เพิ่มกองทุนและบันทึกรายการซื้อเพื่อดูสัดส่วนพอร์ต</p>
+          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีข้อมูลสัดส่วนการลงทุน</p>
+          <p class="mb-0 text-sm">เริ่มต้นเพิ่มกองทุนรวมหรือหุ้นสหรัฐฯ และบันทึกรายการซื้อ</p>
         </div>
       </div>
     </div>
@@ -414,72 +475,80 @@
       <div class="card-body flex flex-col">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="card-title mb-1">ยอดเงินลงทุนรายเดือน</h3>
-            <p class="card-subtitle mb-0 text-sm">เงินลงทุนสุทธิรายเดือนและยอดลงทุนสะสม (Monthly Investment)</p>
+            <h3 class="card-title mb-1">ยอดเงินลงทุนรายเดือนรวม</h3>
+            <p class="card-subtitle mb-0 text-sm">เงินลงทุนสุทธิรายเดือนแยกตามประเภทสินทรัพย์และยอดสะสม (THB)</p>
           </div>
         </div>
-        <div id="monthlyChart" class="mt-4 h-80 w-full" role="img" aria-label="ยอดเงินลงทุนรายเดือน"></div>
-        <div id="monthlyEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+        <div id="overviewMonthlyChart" class="mt-4 h-80 w-full" role="img" aria-label="ยอดเงินลงทุนรายเดือนรวม"></div>
+        <div id="overviewMonthlyEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
           <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
             <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" class="stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>          </span>
           <p class="mb-1 text-base font-medium text-muted">ยังไม่มีประวัติการลงทุนรายเดือน</p>
-          <p class="mb-0 text-sm">บันทึกรายการซื้อ/ขายเพื่อติดตามกระแสเงินลงทุนรายเดือน</p>
+          <p class="mb-0 text-sm">บันทึกรายการซื้อ/ขายในกองทุนรวมหรือหุ้นสหรัฐฯ เพื่อติดตามกระแสเงินลงทุน</p>
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="mt-8">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="mb-0.5 text-xl font-bold text-muted">สรุปแยกตามประเภทสินทรัพย์</h3>
+        <p class="mb-0 text-sm text-subtle">เปรียบเทียบมูลค่า ต้นทุน และผลตอบแทนของแต่ละพอร์ต</p>
+      </div>
+    </div>
+    <div id="assetTypeCards" class="grid gap-6 md:grid-cols-2 3xl:gap-8.5"></div>
   </div>
 
   <div class="card mt-8">
     <div class="card-body">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 class="card-title mb-1">สรุปการถือครองกองทุน</h3>
-          <p class="card-subtitle mb-0 text-sm">คลิกที่ชื่อกองทุนเพื่อดูประวัติการซื้อ/ขายทั้งหมดของกองทุนนั้น</p>
+          <h3 class="card-title mb-1">สินทรัพย์มูลค่าสูงสุด (Top Holdings)</h3>
+          <p class="card-subtitle mb-0 text-sm">รวมทุกประเภทสินทรัพย์ แสดงมูลค่าในหน่วยบาท (THB) เรียงตามมูลค่าตลาด</p>
         </div>
-        <div class="flex items-center gap-3">
-          <a href="funds.html" class="btn btn-subtle-info btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
-            จัดการกองทุน
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="funds-dashboard.html" class="btn btn-subtle-primary btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            Dashboard กองทุน
           </a>
-          <a href="transactions.html" class="btn btn-subtle-primary btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
-            + บันทึกรายการ
+          <a href="us-dashboard.html" class="btn btn-subtle-info btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            Dashboard หุ้นสหรัฐฯ
           </a>
         </div>
       </div>
 
-      <div id="holdingsTableWrap" class="overflow-x-auto">
-        <table class="w-full min-w-[960px] border-collapse text-sm">
+      <div id="topHoldingsTableWrap" class="overflow-x-auto">
+        <table class="w-full min-w-[860px] border-collapse text-sm">
           <thead>
             <tr class="border-b border-default bg-subtle/60 text-xs font-semibold tracking-wide text-subtle uppercase">
-              <th class="rounded-s-lg px-4 py-3.5 text-start">กองทุน (Ticker)</th>
+              <th class="rounded-s-lg px-4 py-3.5 text-center w-12">#</th>
+              <th class="px-4 py-3.5 text-start">สินทรัพย์ (Ticker)</th>
+              <th class="px-4 py-3.5 text-start">ประเภทสินทรัพย์</th>
               <th class="px-4 py-3.5 text-start">แพลตฟอร์ม</th>
-              <th class="px-4 py-3.5 text-end">จำนวนหน่วย</th>
-              <th class="px-4 py-3.5 text-end">ราคาเฉลี่ย (Avg Cost)</th>
-              <th class="px-4 py-3.5 text-end">NAV ล่าสุด</th>
-              <th class="px-4 py-3.5 text-end">เงินต้นจริง</th>
-              <th class="px-4 py-3.5 text-end">ปันผลลงทุนต่อ</th>
-              <th class="px-4 py-3.5 text-end">มูลค่าปัจจุบัน</th>
-              <th class="px-4 py-3.5 text-end">กำไร/ขาดทุน</th>
-              <th class="rounded-e-lg px-4 py-3.5 text-end">สัดส่วน %</th>
+              <th class="px-4 py-3.5 text-end">เงินลงทุน (THB)</th>
+              <th class="px-4 py-3.5 text-end">มูลค่าปัจจุบัน (THB)</th>
+              <th class="px-4 py-3.5 text-end">กำไร/ขาดทุน (THB)</th>
+              <th class="rounded-e-lg px-4 py-3.5 text-end">สัดส่วนพอร์ตรวม</th>
             </tr>
           </thead>
-          <tbody id="holdingsTableBody" class="divide-y divide-subtle text-default"></tbody>
-          <tfoot id="holdingsTableFoot" class="border-t-2 border-default bg-subtle/40 font-semibold text-muted"></tfoot>
+          <tbody id="topHoldingsTableBody" class="divide-y divide-subtle text-default"></tbody>
+          <tfoot id="topHoldingsTableFoot" class="border-t-2 border-default bg-subtle/40 font-semibold text-muted"></tfoot>
         </table>
       </div>
 
-      <div id="holdingsEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
+      <div id="topHoldingsEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
         <span class="mb-4 flex size-16 items-center justify-center rounded-full bg-primary-lighter text-primary">
           <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" class="stroke-[1.5]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>        </span>
-        <h4 class="mb-1.5 text-lg font-semibold text-muted">ยังไม่มีข้อมูลกองทุนในพอร์ต</h4>
+        <h4 class="mb-1.5 text-lg font-semibold text-muted">ยังไม่มีสินทรัพย์ในพอร์ต</h4>
         <p class="mb-6 max-w-md text-sm text-subtle">
-          เริ่มต้นสร้างพอร์ตกองทุนของคุณโดยเพิ่มรายชื่อกองทุน จากนั้นบันทึกรายการซื้อ/ขายหรือนำเข้าจากไฟล์ CSV
+          เริ่มต้นสร้างพอร์ตการลงทุนของคุณได้ทั้งกองทุนรวมและหุ้นสหรัฐฯ
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <a href="funds.html" class="btn btn-outline-info text-base">
-            เพิ่มรายชื่อกองทุน
-          </a>
           <a href="transactions.html" class="btn btn-primary text-base">
-            + บันทึกรายการซื้อ/ขาย
+            + บันทึกกองทุนรวม
+          </a>
+          <a href="us-transactions.html" class="btn btn-outline-info text-base">
+            + บันทึกหุ้นสหรัฐฯ
           </a>
         </div>
       </div>

@@ -1,0 +1,432 @@
+{{#> layout page="us-transactions" title="รายการซื้อขายหุ้นสหรัฐฯ" script="us-transactions"}}
+  {{! Header }}
+  <div class="mt-6 mb-8 flex flex-col items-start justify-between gap-5 md:mt-8 xl:flex-row xl:items-center">
+    <div>
+      <h2 class="mb-1.5 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">รายการซื้อ / ขายหุ้นสหรัฐฯ</h2>
+      <p class="mb-0 text-base text-subtle">
+        บันทึกและติดตามประวัติการซื้อขายหุ้นสหรัฐฯ พร้อมคำนวณกำไร/ขาดทุนทั้ง USD และ THB (เรทปัจจุบัน: <span id="headerFxRate" class="font-semibold text-muted tabular-nums">—</span>)
+      </p>
+    </div>
+
+    <div class="flex w-full flex-wrap items-center gap-3 xl:w-auto xl:justify-end">
+      <button type="button" id="downloadCsvTemplateBtn" class="btn btn-outline-info bg-default text-sm sm:text-base">
+        {{> icons/download size=20 class="stroke-[1.75]"}}
+        <span>ดาวน์โหลดไฟล์ตัวอย่าง CSV</span>
+      </button>
+      <button type="button" id="openImportCsvBtn" class="btn btn-subtle-primary text-sm sm:text-base">
+        {{> icons/file size=20 class="stroke-[1.75]"}}
+        <span>นำเข้าข้อมูล CSV</span>
+      </button>
+      <button type="button" id="openAddTxBtn" class="btn btn-primary text-sm sm:text-base">
+        {{> icons/plus size=20 class="stroke-[2]"}}
+        <span>เพิ่มรายการ</span>
+      </button>
+    </div>
+  </div>
+
+  {{! Filter Bar Card }}
+  <div class="card mb-6">
+    <div class="card-body py-5">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+        <div>
+          <label for="filterStock" class="mb-1.5 block text-sm font-medium text-muted">หุ้นสหรัฐฯ / ETF</label>
+          <select id="filterStock" class="form-control w-full">
+            <option value="">ทุกหุ้น / ETF</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterType" class="mb-1.5 block text-sm font-medium text-muted">ประเภทธุรกรรม</label>
+          <select id="filterType" class="form-control w-full">
+            <option value="">ทั้งหมด (BUY / SELL)</option>
+            <option value="BUY">BUY (ซื้อ)</option>
+            <option value="SELL">SELL (ขาย)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterFundingSource" class="mb-1.5 block text-sm font-medium text-muted">ประเภทเงิน</label>
+          <select id="filterFundingSource" class="form-control w-full">
+            <option value="">ทั้งหมด</option>
+            <option value="PRINCIPAL">เงินต้น</option>
+            <option value="DIVIDEND_REINVEST">เงินปันผลลงทุนต่อ</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filterDateFrom" class="mb-1.5 block text-sm font-medium text-muted">ตั้งแต่วันที่</label>
+          <input type="date" id="filterDateFrom" class="form-control w-full" />
+        </div>
+
+        <div>
+          <label for="filterDateTo" class="mb-1.5 block text-sm font-medium text-muted">ถึงวันที่</label>
+          <input type="date" id="filterDateTo" class="form-control w-full" />
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-subtle pt-3.5">
+        <span id="txCountLabel" class="text-sm text-subtle">ทั้งหมด 0 รายการ</span>
+        <button type="button" id="resetFiltersBtn" class="btn btn-sm btn-subtle-secondary hidden">
+          ล้างตัวกรอง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {{! Selected Stock Summary Strip }}
+  <section id="stockSummaryPanel" class="card mb-6 hidden" aria-label="สรุปข้อมูลหุ้นที่เลือก">
+    <div class="card-body">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-muted pb-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <h3 id="summaryStockTicker" class="card-title mb-0 text-primary">-</h3>
+          <span id="summaryStockSubtype" class="badge bg-info-lighter text-info text-xs font-semibold">-</span>
+          <span id="summaryStockName" class="text-sm text-subtle"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium text-subtle">แพลตฟอร์ม</span>
+          <span id="summaryPlatform" class="badge badge-info">-</span>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">ราคาล่าสุด (USD)</p>
+          <p id="summaryCurrentPrice" class="mb-0 text-lg font-bold text-default tabular-nums">-</p>
+        </div>
+
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">จำนวนหุ้นที่ถือ</p>
+          <p id="summaryTotalShares" class="mb-0 text-lg font-bold text-default tabular-nums">-</p>
+        </div>
+
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">ต้นทุนเฉลี่ย (Avg Cost USD)</p>
+          <p id="summaryAvgCost" class="mb-0 text-lg font-bold text-default tabular-nums">-</p>
+        </div>
+
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">เงินลงทุนรวม (USD / THB)</p>
+          <p id="summaryInvestedUsd" class="mb-0.5 text-lg font-bold text-default tabular-nums">-</p>
+          <p id="summaryInvestedThb" class="mb-0 text-xs font-medium text-subtle tabular-nums">-</p>
+        </div>
+
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">มูลค่าปัจจุบัน (USD / THB)</p>
+          <p id="summaryValueUsd" class="mb-0.5 text-lg font-bold text-default tabular-nums">-</p>
+          <p id="summaryValueThb" class="mb-0 text-xs font-medium text-subtle tabular-nums">-</p>
+        </div>
+
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">กำไร/ขาดทุน (USD จากหุ้น)</p>
+          <div class="flex flex-wrap items-baseline gap-2">
+            <p id="summaryPLUsd" class="mb-0 text-lg font-bold tabular-nums">-</p>
+            <span id="summaryPLUsdPct" class="text-xs font-semibold tabular-nums"></span>
+          </div>
+        </div>
+
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">กำไร/ขาดทุน (THB รวมค่าเงิน)</p>
+          <div class="flex flex-wrap items-baseline gap-2">
+            <p id="summaryPLThb" class="mb-0 text-lg font-bold tabular-nums">-</p>
+            <span id="summaryPLThbPct" class="text-xs font-semibold tabular-nums"></span>
+          </div>
+        </div>
+
+        <div class="rounded-[12px] bg-subtle p-4">
+          <p class="mb-1 text-xs font-medium text-subtle">เงินต้น / ปันผลลงทุนต่อ</p>
+          <p id="summaryPrincipalUsd" class="mb-0.5 text-sm font-bold text-default tabular-nums">-</p>
+          <p id="summaryDividendUsd" class="mb-0 text-xs font-medium text-info tabular-nums">-</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {{! Transactions Table Card }}
+  <div class="card">
+    <div class="card-body">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="card-title mb-1">ประวัติธุรกรรมหุ้นสหรัฐฯ</h3>
+          <p class="card-subtitle mb-0 text-sm">แสดงรายการซื้อขายเรียงจากวันที่ล่าสุด พร้อมมูลค่าปัจจุบันและกำไร/ขาดทุนราย Lot ทั้ง USD และ THB</p>
+        </div>
+      </div>
+
+      <div class="fp-table-wrap">
+        <table class="fp-table min-w-[1200px] text-left">
+          <thead>
+            <tr>
+              <th>วันที่</th>
+              <th>หุ้น / ETF</th>
+              <th>ประเภท</th>
+              <th class="text-right">ราคา/หุ้น (USD)</th>
+              <th class="text-right">เงินลงทุน (USD / THB)</th>
+              <th class="text-right">จำนวนหุ้น</th>
+              <th class="text-right">เรทวันซื้อ</th>
+              <th class="text-right">มูลค่าปัจจุบัน (USD / THB)</th>
+              <th class="text-right">กำไร/ขาดทุน (USD / THB)</th>
+              <th>ประเภทเงิน</th>
+              <th>หมายเหตุ</th>
+              <th class="text-right">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody">
+            <tr>
+              <td colspan="12" class="py-12 text-center text-subtle">กำลังโหลดข้อมูลธุรกรรม...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {{! Add / Edit Transaction Modal }}
+  <div
+    id="txModal"
+    class="fp-modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="txModalTitle"
+  >
+    <div class="fp-modal-dialog max-w-2xl">
+      <div class="flex items-center justify-between border-b border-muted px-6 py-5">
+        <div>
+          <h3 id="txModalTitle" class="mb-0.5 text-xl font-bold text-muted">เพิ่มรายการซื้อ / ขายหุ้นสหรัฐฯ</h3>
+          <p class="mb-0 text-sm text-subtle">คำนวณจำนวนหุ้น (Fractional) และจำนวนเงินบาทให้อัตโนมัติแบบสองทาง</p>
+        </div>
+        <button
+          type="button"
+          id="closeTxModalBtn"
+          class="btn btn-icon btn-sm rounded-full text-subtle hover:bg-subtle hover:text-default"
+          aria-label="ปิดหน้าต่าง"
+        >
+          {{> icons/x size=20}}
+        </button>
+      </div>
+
+      <form id="txForm" class="p-6" novalidate>
+        <input type="hidden" id="txId" value="" />
+
+        <div id="txFormError" class="mb-4 hidden rounded-[12px] border border-danger/30 bg-danger-lighter px-4 py-3 text-sm text-danger-darker"></div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="txStockId" class="mb-1.5 block text-sm font-medium text-muted">หุ้นสหรัฐฯ / ETF <span class="text-danger">*</span></label>
+            <select id="txStockId" class="form-control w-full" required>
+              <option value="">-- เลือกหุ้นสหรัฐฯ / ETF --</option>
+            </select>
+            <p id="txNoStocksHint" class="mt-1.5 mb-0 hidden text-xs text-warning-darker">
+              ยังไม่มีหุ้นสหรัฐฯ ในระบบ กรุณาไปเพิ่มที่หน้า <a href="{{@root.root}}us-stocks.html" class="font-semibold text-primary underline">จัดการหุ้นสหรัฐฯ</a> หรือนำเข้าผ่าน CSV
+            </p>
+          </div>
+
+          <div>
+            <label for="txType" class="mb-1.5 block text-sm font-medium text-muted">ประเภทธุรกรรม <span class="text-danger">*</span></label>
+            <select id="txType" class="form-control w-full" required>
+              <option value="BUY">BUY (ซื้อ)</option>
+              <option value="SELL">SELL (ขาย)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="txDate" class="mb-1.5 block text-sm font-medium text-muted">วันที่ทำรายการ <span class="text-danger">*</span></label>
+            <input type="date" id="txDate" class="form-control w-full" required />
+          </div>
+
+          <div>
+            <label for="txPriceUsd" class="mb-1.5 block text-sm font-medium text-muted">ราคาต่อหุ้น (USD) <span class="text-danger">*</span></label>
+            <input
+              type="number"
+              id="txPriceUsd"
+              class="form-control w-full tabular-nums"
+              step="0.0001"
+              min="0.0001"
+              placeholder="0.00"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="txAmountUsd" class="mb-1.5 block text-sm font-medium text-muted">เงินลงทุน (USD) <span class="text-danger">*</span></label>
+            <input
+              type="number"
+              id="txAmountUsd"
+              class="form-control w-full tabular-nums"
+              step="0.01"
+              min="0.01"
+              placeholder="0.00"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="txShares" class="mb-1.5 block text-sm font-medium text-muted">จำนวนหุ้นที่ได้ (Fractional) <span class="text-danger">*</span></label>
+            <input
+              type="number"
+              id="txShares"
+              class="form-control w-full tabular-nums"
+              step="0.0000001"
+              min="0.0000001"
+              placeholder="0.0000000"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="txFxRate" class="mb-1.5 block text-sm font-medium text-muted">เรท USD/THB ณ วันทำรายการ <span class="text-danger">*</span></label>
+            <input
+              type="number"
+              id="txFxRate"
+              class="form-control w-full tabular-nums"
+              step="0.0001"
+              min="0.0001"
+              placeholder="33.78"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="txAmountThb" class="mb-1.5 block text-sm font-medium text-muted">เงินลงทุน (THB) <span class="text-danger">*</span></label>
+            <input
+              type="number"
+              id="txAmountThb"
+              class="form-control w-full tabular-nums"
+              step="0.01"
+              min="0.01"
+              placeholder="0.00"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="txFundingSource" class="mb-1.5 block text-sm font-medium text-muted">ประเภทเงิน <span class="text-danger">*</span></label>
+            <select id="txFundingSource" class="form-control w-full" required>
+              <option value="PRINCIPAL">เงินต้น</option>
+              <option value="DIVIDEND_REINVEST">เงินปันผลลงทุนต่อ</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="txNote" class="mb-1.5 block text-sm font-medium text-muted">หมายเหตุ</label>
+            <input
+              type="text"
+              id="txNote"
+              class="form-control w-full"
+              placeholder="เช่น DCA ประจำเดือน, ซื้อเพิ่มช่วงย่อตัว"
+              maxlength="200"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-muted pt-5">
+          <button type="button" id="cancelTxModalBtn" class="btn btn-subtle-secondary text-sm sm:text-base">ยกเลิก</button>
+          <button type="submit" id="saveTxBtn" class="btn btn-primary text-sm sm:text-base">บันทึกรายการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {{! Import CSV Modal }}
+  <div
+    id="importCsvModal"
+    class="fp-modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="importCsvModalTitle"
+  >
+    <div class="fp-modal-dialog fp-modal-dialog-lg flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between border-b border-muted px-6 py-5">
+        <div>
+          <h3 id="importCsvModalTitle" class="mb-0.5 text-xl font-bold text-muted">นำเข้าธุรกรรมหุ้นสหรัฐฯ จากไฟล์ CSV</h3>
+          <p class="mb-0 text-sm text-subtle">รองรับทั้งคอลัมน์ภาษาอังกฤษและคอลัมน์ภาษาไทยจาก Google Sheet เดิม</p>
+        </div>
+        <button
+          type="button"
+          id="closeImportCsvModalBtn"
+          class="btn btn-icon btn-sm rounded-full text-subtle hover:bg-subtle hover:text-default"
+          aria-label="ปิดหน้าต่าง"
+        >
+          {{> icons/x size=20}}
+        </button>
+      </div>
+
+      <div class="grow overflow-y-auto p-6">
+        {{! Instructions Box }}
+        <div class="mb-5 rounded-[12px] border border-info/25 bg-info-lighter/60 p-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="mb-1.5 text-sm font-semibold text-info-darker">รูปแบบคอลัมน์ที่รองรับ (Header):</p>
+              <code class="inline-block rounded bg-default px-2.5 py-1 text-xs font-medium text-default break-all">
+                date,ticker,type,priceUsd,amountUsd,shares,fxRate,amountThb,fundingSource,note
+              </code>
+              <p class="mt-2 mb-0 text-xs text-muted">
+                • รองรับหัวตาราง Google Sheet ภาษาไทย: <strong>DCA</strong>, <strong>ticker</strong>, <strong>ราคาซื้อ/หน่วย USD</strong>, <strong>เงินลงทุน USD</strong>, <strong>จำนวนหน่วยลงทุนที่ได้</strong>, <strong>ราคา USD/THB</strong>, <strong>อัตราแลกเปลี่ยน THB</strong><br />
+                • <strong>shares</strong> เว้นว่างได้ (คำนวณจาก amountUsd / priceUsd) &nbsp;|&nbsp;
+                <strong>amountThb</strong> เว้นว่างได้ (คำนวณจาก amountUsd × fxRate)
+              </p>
+            </div>
+            <button type="button" id="modalDownloadCsvTemplateBtn" class="btn btn-sm btn-outline-info shrink-0 bg-default">
+              {{> icons/download size=16 class="stroke-[1.75]"}}
+              <span>ดาวน์โหลดไฟล์ตัวอย่าง</span>
+            </button>
+          </div>
+        </div>
+
+        {{! File Input & Auto-Create Option }}
+        <div class="mb-5 grid gap-4 sm:grid-cols-2 sm:items-center">
+          <div>
+            <label for="csvFileInput" class="mb-1.5 block text-sm font-medium text-muted">เลือกไฟล์ CSV</label>
+            <input
+              type="file"
+              id="csvFileInput"
+              accept=".csv,text/csv"
+              class="form-control w-full cursor-pointer file:me-3 file:rounded-lg file:border-0 file:bg-primary-lighter file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary"
+            />
+          </div>
+
+          <div class="pt-1 sm:pt-5">
+            <label class="inline-flex cursor-pointer items-center gap-2.5">
+              <input type="checkbox" id="autoCreateStocksCheckbox" class="form-check-input" checked />
+              <span class="text-sm font-medium text-muted">สร้างหุ้นสหรัฐฯ ใหม่อัตโนมัติหากยังไม่มีในระบบ</span>
+            </label>
+          </div>
+        </div>
+
+        {{! Preview Summary & New Tickers Notice }}
+        <div id="csvPreviewSection" class="hidden">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div id="csvPreviewSummary" class="flex flex-wrap items-center gap-2 text-sm"></div>
+            <div id="csvNewTickersNotice" class="hidden text-xs font-medium text-info-darker"></div>
+          </div>
+
+          <div class="max-h-72 overflow-auto rounded-[12px] border border-muted">
+            <table class="w-full min-w-[920px] border-collapse text-left text-xs">
+              <thead class="sticky top-0 bg-subtle text-[11px] font-semibold text-muted uppercase">
+                <tr>
+                  <th class="px-3 py-2.5">แถว</th>
+                  <th class="px-3 py-2.5">สถานะ</th>
+                  <th class="px-3 py-2.5">วันที่</th>
+                  <th class="px-3 py-2.5">Ticker</th>
+                  <th class="px-3 py-2.5">ประเภท</th>
+                  <th class="px-3 py-2.5 text-right">ราคา USD</th>
+                  <th class="px-3 py-2.5 text-right">เงิน USD</th>
+                  <th class="px-3 py-2.5 text-right">จำนวนหุ้น</th>
+                  <th class="px-3 py-2.5 text-right">เรท</th>
+                  <th class="px-3 py-2.5 text-right">เงิน THB</th>
+                  <th class="px-3 py-2.5">รายละเอียด / ข้อผิดพลาด</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewBody" class="divide-y divide-subtle"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-muted px-6 py-4">
+        <button type="button" id="cancelImportCsvBtn" class="btn btn-subtle-secondary text-sm sm:text-base">ยกเลิก</button>
+        <button type="button" id="confirmImportBtn" class="btn btn-primary text-sm sm:text-base" disabled>
+          ยืนยันนำเข้าข้อมูล
+        </button>
+      </div>
+    </div>
+  </div>
+{{/layout}}

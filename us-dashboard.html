@@ -1,0 +1,431 @@
+{{#> layout page="us-dashboard" title="Dashboard หุ้นสหรัฐฯ" script="us-dashboard"}}
+  {{! Header }}
+  <div class="mt-6 mb-8 flex flex-col items-start justify-between gap-5 md:mt-8 xl:flex-row xl:items-center xl:gap-6">
+    <div>
+      <div class="mb-1.5 flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <h2 class="mb-0 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">ภาพรวมพอร์ตหุ้นสหรัฐฯ</h2>
+
+        {{! USD / THB Currency Toggle }}
+        <div
+          class="inline-flex h-9 items-center rounded-xl border border-default bg-default p-0.5 shadow-(--shadow-card)"
+          role="group"
+          aria-label="เลือกสกุลเงินแสดงผลหลัก"
+        >
+          <button
+            type="button"
+            id="currencyUsdBtn"
+            data-currency="USD"
+            class="h-8 rounded-lg px-3 text-xs font-semibold transition-colors bg-primary text-white"
+            aria-pressed="true"
+          >
+            USD ($)
+          </button>
+          <button
+            type="button"
+            id="currencyThbBtn"
+            data-currency="THB"
+            class="h-8 rounded-lg px-3 text-xs font-semibold text-subtle transition-colors hover:text-muted"
+            aria-pressed="false"
+          >
+            THB (฿)
+          </button>
+        </div>
+
+        {{! Privacy Toggle }}
+        <button
+          type="button"
+          id="togglePrivacyBtn"
+          class="inline-flex h-9 items-center gap-2 rounded-xl border border-default bg-default px-3.5 text-sm font-medium text-muted shadow-(--shadow-card) transition-colors hover:bg-muted/60"
+          aria-pressed="false"
+          title="ซ่อน/แสดงจำนวนเงิน"
+        >
+          <svg
+            id="privacyIconHide"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+            <path d="m2 2 20 20" />
+          </svg>
+          <svg
+            id="privacyIconShow"
+            class="hidden"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span id="togglePrivacyLabel">ซ่อนจำนวนเงิน</span>
+        </button>
+
+        {{! USD/THB FX Rate Badge + Inline Edit Button }}
+        <button
+          type="button"
+          id="editFxRateBtn"
+          class="inline-flex h-9 items-center gap-2 rounded-xl border border-info/30 bg-info-lighter/70 px-3.5 text-xs font-semibold text-info-darker shadow-(--shadow-card) transition-colors hover:bg-info-lighter sm:text-sm"
+          title="คลิกเพื่อแก้ไขอัตราแลกเปลี่ยน USD/THB"
+        >
+          <span>USD/THB: <strong id="fxRateBadgeValue" class="tabular-nums">—</strong></span>
+          <span class="text-info">{{> icons/pencil size=14}}</span>
+        </button>
+      </div>
+      <p class="mb-0 text-sm text-subtle sm:text-base">
+        อัปเดตราคาหุ้นล่าสุด: <span id="lastPriceUpdate" class="font-medium text-muted">—</span>
+      </p>
+    </div>
+
+    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+      {{! Subtype filter }}
+      <div class="relative w-full sm:w-40">
+        <label for="subtypeFilter" class="sr-only">กรองตามประเภทสินทรัพย์</label>
+        <select
+          id="subtypeFilter"
+          class="form-select h-12 w-full rounded-[14px] border border-default bg-default ps-4 pe-10 text-sm font-medium text-muted shadow-(--shadow-card) focus:border-primary focus:outline-none sm:text-base"
+          aria-label="กรองตามประเภทสินทรัพย์"
+        >
+          <option value="ALL">ทุกประเภท</option>
+          <option value="STOCK">หุ้นรายตัว</option>
+          <option value="ETF">ETF</option>
+        </select>
+      </div>
+
+      {{! Platform filter }}
+      <div class="relative w-full sm:w-44">
+        <label for="platformFilter" class="sr-only">กรองตามแพลตฟอร์ม</label>
+        <select
+          id="platformFilter"
+          class="form-select h-12 w-full rounded-[14px] border border-default bg-default ps-4 pe-10 text-sm font-medium text-muted shadow-(--shadow-card) focus:border-primary focus:outline-none sm:text-base"
+          aria-label="กรองตามแพลตฟอร์ม"
+        >
+          <option value="ALL">ทุกแพลตฟอร์ม</option>
+        </select>
+      </div>
+
+      {{! Sync Stock Prices & FX button }}
+      <button
+        type="button"
+        id="syncPricesBtn"
+        class="btn btn-primary shrink-0 justify-center text-sm shadow-(--shadow-card) sm:text-base"
+      >
+        <svg
+          id="syncPricesIcon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+        <span id="syncPricesBtnText">อัปเดตราคาหุ้น &amp; ค่าเงิน</span>
+      </button>
+    </div>
+  </div>
+
+  {{! 4 KPI Stat Cards }}
+  <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 3xl:gap-8.5">
+    {{! 1) มูลค่าพอร์ตหุ้นสหรัฐฯ }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          {{> icons/wallet size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">มูลค่าพอร์ตหุ้นสหรัฐฯ</p>
+          <p id="statMarketValue" class="mb-1 truncate text-2xl leading-tight font-bold text-muted tabular-nums sm:text-[1.625rem]">$0.00</p>
+          <p id="statMarketValueSub" class="mb-0 truncate text-xs font-medium text-subtle tabular-nums">฿0.00</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 2) เงินลงทุนรวม (USD & THB ต้นทุนวันซื้อ) }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-info-lighter text-info">
+          {{> icons/chart-column size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">เงินลงทุนรวม (ต้นทุนวันซื้อ)</p>
+          <p id="statTotalInvested" class="mb-1 truncate text-2xl leading-tight font-bold text-muted tabular-nums sm:text-[1.625rem]">$0.00</p>
+          <p id="statTotalInvestedSub" class="mb-0 truncate text-xs font-medium text-subtle tabular-nums">ต้นทุนบาท: ฿0.00</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 3) กำไร/ขาดทุนสุทธิ (USD จากหุ้น และ THB รวมผลต่างค่าเงิน) }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span id="statNetPLIcon" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">กำไร/ขาดทุนสุทธิ</p>
+          <div class="mb-1 flex flex-wrap items-baseline gap-2">
+            <p id="statNetPL" class="mb-0 truncate text-2xl leading-tight font-bold text-muted tabular-nums sm:text-[1.625rem]">$0.00</p>
+            <span id="statNetPLPercent" class="inline-flex items-center rounded-full bg-subtle px-2 py-0.5 text-xs font-semibold text-subtle tabular-nums">0.00%</span>
+          </div>
+          <p id="statNetPLSub" class="mb-0 truncate text-xs font-medium text-subtle tabular-nums">รวมค่าเงิน: ฿0.00 (0.00%)</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 4) สัดส่วนเงินต้น & จำนวนหุ้นที่ถือ }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-warning-lighter text-warning-dark">
+          {{> icons/star size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">สัดส่วนเงินต้น &amp; จำนวนที่ถือ</p>
+          <p id="statStockCount" class="mb-1 truncate text-2xl leading-tight font-bold text-muted tabular-nums sm:text-[1.625rem]">0 รายการ</p>
+          <p id="statPrincipalRatio" class="mb-0 truncate text-xs font-medium text-subtle tabular-nums">เงินต้น 0.00% • ปันผล ฿0.00</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{! Charts Row }}
+  <div class="mt-8 grid gap-6 xl:grid-cols-2 3xl:gap-8.5">
+    {{! Portfolio Allocation Donut Chart with mode toggle }}
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="card-title mb-1">สัดส่วนพอร์ตหุ้นสหรัฐฯ</h3>
+            <p id="allocationSubtitle" class="card-subtitle mb-0 text-sm">Portfolio Allocation ตามมูลค่าตลาดปัจจุบัน</p>
+          </div>
+          <div
+            class="inline-flex items-center rounded-xl border border-default bg-subtle/60 p-0.5"
+            role="group"
+            aria-label="รูปแบบการแสดงสัดส่วน"
+          >
+            <button
+              type="button"
+              id="allocModeTickerBtn"
+              data-alloc-mode="ticker"
+              class="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+              aria-pressed="true"
+            >
+              รายหุ้น/ETF
+            </button>
+            <button
+              type="button"
+              id="allocModeSubtypeBtn"
+              data-alloc-mode="subtype"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold text-subtle transition-colors hover:text-muted"
+              aria-pressed="false"
+            >
+              หุ้นรายตัว vs ETF
+            </button>
+          </div>
+        </div>
+        <div id="allocationChart" class="mt-4 h-80 w-full" role="img" aria-label="สัดส่วนพอร์ตหุ้นสหรัฐฯ"></div>
+        <div id="allocationEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+          <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
+            {{> icons/wallet size=26 class="stroke-[1.5]"}}
+          </span>
+          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีข้อมูลสัดส่วนหุ้นสหรัฐฯ</p>
+          <p class="mb-0 text-sm">เพิ่มหุ้นหรือ ETF และบันทึกรายการซื้อเพื่อดูสัดส่วนพอร์ต</p>
+        </div>
+      </div>
+    </div>
+
+    {{! Monthly DCA Chart }}
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="card-title mb-1">ยอดเงินลงทุนรายเดือน (DCA)</h3>
+            <p id="monthlyChartSubtitle" class="card-subtitle mb-0 text-sm">เงินลงทุนสุทธิรายเดือนและยอดลงทุนสะสม (USD)</p>
+          </div>
+        </div>
+        <div id="monthlyChart" class="mt-4 h-80 w-full" role="img" aria-label="ยอดเงินลงทุนรายเดือน"></div>
+        <div id="monthlyEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+          <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
+            {{> icons/chart-column size=26 class="stroke-[1.5]"}}
+          </span>
+          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีประวัติการลงทุนรายเดือน</p>
+          <p class="mb-0 text-sm">บันทึกรายการซื้อ/ขายเพื่อติดตามกระแสเงินลงทุนรายเดือน</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{! Holdings Summary Table Card }}
+  <div class="card mt-8">
+    <div class="card-body">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="card-title mb-1">สรุปการถือครองหุ้นสหรัฐฯ &amp; ETF</h3>
+          <p class="card-subtitle mb-0 text-sm">คลิกที่ Ticker เพื่อดูประวัติการซื้อ/ขายทั้งหมดของหุ้นตัวนั้น</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="{{@root.root}}us-stocks.html" class="btn btn-subtle-info btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            จัดการหุ้นสหรัฐฯ
+          </a>
+          <a href="{{@root.root}}us-transactions.html" class="btn btn-subtle-primary btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            + บันทึกรายการ
+          </a>
+        </div>
+      </div>
+
+      {{! Table Wrapper }}
+      <div id="holdingsTableWrap" class="overflow-x-auto">
+        <table class="w-full min-w-[1120px] border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-default bg-subtle/60 text-xs font-semibold tracking-wide text-subtle uppercase">
+              <th class="rounded-s-lg px-4 py-3.5 text-start">Ticker / ชื่อ</th>
+              <th class="px-4 py-3.5 text-start">ประเภท</th>
+              <th class="px-4 py-3.5 text-start">แพลตฟอร์ม</th>
+              <th class="px-4 py-3.5 text-end">จำนวนหุ้น</th>
+              <th class="px-4 py-3.5 text-end">ต้นทุนเฉลี่ย (USD)</th>
+              <th class="px-4 py-3.5 text-end">ราคาล่าสุด (USD)</th>
+              <th class="px-4 py-3.5 text-end">เงินลงทุน (USD / THB)</th>
+              <th class="px-4 py-3.5 text-end">มูลค่าปัจจุบัน (USD / THB)</th>
+              <th class="px-4 py-3.5 text-end">กำไร/ขาดทุน (USD / THB)</th>
+              <th class="rounded-e-lg px-4 py-3.5 text-end">สัดส่วน %</th>
+            </tr>
+          </thead>
+          <tbody id="holdingsTableBody" class="divide-y divide-subtle text-default"></tbody>
+          <tfoot id="holdingsTableFoot" class="border-t-2 border-default bg-subtle/40 font-semibold text-muted"></tfoot>
+        </table>
+      </div>
+
+      {{! Empty State }}
+      <div id="holdingsEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
+        <span class="mb-4 flex size-16 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          {{> icons/wallet size=30 class="stroke-[1.5]"}}
+        </span>
+        <h4 class="mb-1.5 text-lg font-semibold text-muted">ยังไม่มีข้อมูลหุ้นสหรัฐฯ ในพอร์ต</h4>
+        <p class="mb-6 max-w-md text-sm text-subtle">
+          เริ่มต้นสร้างพอร์ตหุ้นสหรัฐฯ โดยเพิ่มรายชื่อหุ้น/ETF เช่น AAPL, MSFT, VOO, QQQM จากนั้นบันทึกรายการซื้อ/ขายหรือนำเข้าจากไฟล์ CSV
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="{{@root.root}}us-stocks.html" class="btn btn-outline-info text-base">
+            เพิ่มรายชื่อหุ้นสหรัฐฯ
+          </a>
+          <a href="{{@root.root}}us-transactions.html" class="btn btn-primary text-base">
+            + บันทึกรายการซื้อ/ขาย
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{! Inline FX Rate Edit Modal }}
+  <div
+    id="fxRateModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="fxRateModalTitle"
+  >
+    <div class="w-full max-w-md overflow-hidden rounded-[14px] bg-default shadow-2xl">
+      <div class="flex items-center justify-between border-b border-default px-6 py-4">
+        <h3 id="fxRateModalTitle" class="mb-0 text-lg font-semibold text-muted">ตั้งค่าอัตราแลกเปลี่ยน USD/THB</h3>
+        <button
+          type="button"
+          id="closeFxModalBtn"
+          class="flex size-9 items-center justify-center rounded-xl text-subtle transition hover:bg-subtle hover:text-default"
+          aria-label="ปิดหน้าต่าง"
+        >
+          {{> icons/x size=20}}
+        </button>
+      </div>
+
+      <form id="fxRateForm" class="p-6" novalidate>
+        <div
+          id="fxFormError"
+          class="mb-4 hidden rounded-xl border border-danger/30 bg-danger-lighter px-4 py-3 text-sm text-danger-darker"
+          role="alert"
+        ></div>
+
+        <div>
+          <label for="fxRateInput" class="mb-1.5 block text-sm font-medium text-muted">
+            อัตราแลกเปลี่ยน (บาท ต่อ 1 USD) <span class="text-danger">*</span>
+          </label>
+          <input
+            type="number"
+            id="fxRateInput"
+            step="0.0001"
+            min="0.0001"
+            required
+            class="form-control h-11 rounded-xl text-sm tabular-nums"
+            placeholder="เช่น 33.78"
+          />
+          <p id="fxModalMeta" class="mt-1.5 mb-0 text-xs text-subtle">
+            ใช้สำหรับแปลงมูลค่าพอร์ตหุ้นสหรัฐฯ เป็นเงินบาท (THB)
+          </p>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-default pt-4">
+          <button
+            type="button"
+            id="modalSyncFxBtn"
+            class="btn btn-subtle-info h-10 rounded-xl px-4 text-xs sm:text-sm"
+          >
+            ดึงเรทจาก Yahoo
+          </button>
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              id="cancelFxModalBtn"
+              class="btn btn-subtle-secondary h-10 rounded-xl px-4 text-sm"
+            >
+              ยกเลิก
+            </button>
+            <button
+              type="submit"
+              id="saveFxRateBtn"
+              class="btn btn-primary h-10 rounded-xl px-4 text-sm"
+            >
+              บันทึกเรท
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+{{/layout}}

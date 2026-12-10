@@ -17,6 +17,18 @@ service cloud.firestore {
       allow read, write: if isOwner();
     }
 
+    match /us_stocks/{stockId} {
+      allow read, write: if isOwner();
+    }
+
+    match /us_transactions/{txId} {
+      allow read, write: if isOwner();
+    }
+
+    match /settings/{docId} {
+      allow read, write: if isOwner();
+    }
+
     // ปฏิเสธการเข้าถึง collection อื่นๆ ทั้งหมดโดยปริยาย
     match /{document=**} {
       allow read, write: if false;

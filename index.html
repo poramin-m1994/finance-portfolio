@@ -1,9 +1,9 @@
-{{#> layout page="dashboard" title="Dashboard" script="dashboard"}}
+{{#> layout page="overview" title="สัดส่วนการลงทุน" script="overview-dashboard"}}
   {{! Header }}
   <div class="mt-6 mb-8 flex flex-col items-start justify-between gap-5 md:mt-8 xl:flex-row xl:items-center xl:gap-6">
     <div>
       <div class="mb-1.5 flex flex-wrap items-center gap-3">
-        <h2 class="mb-0 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">ภาพรวมพอร์ตกองทุน</h2>
+        <h2 class="mb-0 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">ภาพรวมสัดส่วนการลงทุน</h2>
         <button
           type="button"
           id="togglePrivacyBtn"
@@ -11,7 +11,7 @@
           aria-pressed="false"
           title="ซ่อน/แสดงจำนวนเงิน"
         >
-          {{! Eye icon (shown when amounts are visible) }}
+          {{! Eye-off icon (shown when amounts are visible) }}
           <svg
             id="privacyIconHide"
             xmlns="http://www.w3.org/2000/svg"
@@ -30,7 +30,7 @@
             <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
             <path d="m2 2 20 20" />
           </svg>
-          {{! Eye open icon (shown when amounts are hidden) }}
+          {{! Eye icon (shown when amounts are hidden) }}
           <svg
             id="privacyIconShow"
             class="hidden"
@@ -52,31 +52,32 @@
         </button>
       </div>
       <p class="mb-0 text-sm text-subtle sm:text-base">
-        อัปเดตราคา NAV ล่าสุด: <span id="lastNavUpdate" class="font-medium text-muted">—</span>
+        สรุปพอร์ตการลงทุนรวมทุกประเภทสินทรัพย์ในหน่วยเงินบาท (THB) &bull; อัปเดตล่าสุด:
+        <span id="overviewLastUpdate" class="font-medium text-muted">—</span>
       </p>
     </div>
 
     <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-      {{! Platform filter dropdown }}
-      <div class="relative w-full sm:w-52">
-        <label for="platformFilter" class="sr-only">กรองตามแพลตฟอร์ม</label>
-        <select
-          id="platformFilter"
-          class="form-select h-12 w-full rounded-[14px] border border-default bg-default ps-4 pe-10 text-base font-medium text-muted shadow-(--shadow-card) focus:border-primary focus:outline-none"
-          aria-label="กรองตามแพลตฟอร์ม"
-        >
-          <option value="ALL">ทุกแพลตฟอร์ม</option>
-        </select>
-      </div>
+      {{! USD/THB FX Rate Badge }}
+      <a
+        href="{{@root.root}}us-stocks.html"
+        id="fxRateBadge"
+        class="inline-flex h-12 items-center justify-center gap-2.5 rounded-[14px] border border-default bg-default px-4 text-sm font-medium text-muted no-underline shadow-(--shadow-card) transition-colors hover:border-info/50 hover:bg-muted/40"
+        title="อัตราแลกเปลี่ยน USD/THB ปัจจุบัน (คลิกเพื่อจัดการ)"
+      >
+        <span class="flex size-7 items-center justify-center rounded-full bg-info-lighter text-xs font-bold text-info">$</span>
+        <span class="text-subtle">USD/THB</span>
+        <span id="fxRateBadgeValue" class="font-bold text-muted tabular-nums">—</span>
+      </a>
 
-      {{! Sync NAV button }}
+      {{! Sync All Prices button }}
       <button
         type="button"
-        id="syncNavBtn"
+        id="syncAllBtn"
         class="btn btn-primary shrink-0 justify-center text-base shadow-(--shadow-card)"
       >
         <svg
-          id="syncNavIcon"
+          id="syncAllIcon"
           xmlns="http://www.w3.org/2000/svg"
           width="20"
           height="20"
@@ -94,61 +95,45 @@
           <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
           <path d="M16 16h5v5" />
         </svg>
-        <span id="syncNavBtnText">อัปเดตราคา NAV</span>
+        <span id="syncAllBtnText">อัปเดตราคาทั้งหมด</span>
       </button>
     </div>
   </div>
 
-  {{! 4 Stat Cards }}
+  {{! 4 KPI Cards (in THB) }}
   <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 3xl:gap-8.5">
-    {{! 1) มูลค่าพอร์ตปัจจุบัน }}
+    {{! 1) มูลค่าพอร์ตรวมทั้งหมด }}
     <div class="card">
       <div class="card-body flex items-center gap-5">
         <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
           {{> icons/wallet size=28 class="stroke-[1.75]"}}
         </span>
         <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">มูลค่าพอร์ตปัจจุบัน</p>
-          <p id="statMarketValue" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
-          <p id="statFundCount" class="mb-0 text-xs font-medium text-subtle">0 กองทุน</p>
+          <p class="mb-1 text-sm font-medium text-subtle">มูลค่าพอร์ตรวมทั้งหมด</p>
+          <p id="statTotalMarketValue" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p id="statAssetTypesCount" class="mb-0 text-xs font-medium text-subtle">0 ประเภทสินทรัพย์</p>
         </div>
       </div>
     </div>
 
-    {{! 2) เงินต้นจริง }}
+    {{! 2) เงินลงทุนรวมทั้งหมด }}
     <div class="card">
       <div class="card-body flex items-center gap-5">
         <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-info-lighter text-info">
           {{> icons/chart-column size=28 class="stroke-[1.75]"}}
         </span>
         <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">เงินต้นจริง</p>
-          <p id="statPrincipal" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
-          <p id="statPrincipalRatio" class="mb-0 text-xs font-medium text-subtle">0.00% ของเงินลงทุนรวม</p>
-        </div>
-      </div>
-    </div>
-
-    {{! 3) เงินลงทุนรวม }}
-    <div class="card">
-      <div class="card-body flex items-center gap-5">
-        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-warning-lighter text-warning-dark">
-          {{> icons/star size=28 class="stroke-[1.75]"}}
-        </span>
-        <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">เงินลงทุนรวม</p>
+          <p class="mb-1 text-sm font-medium text-subtle">เงินลงทุนรวมทั้งหมด</p>
           <p id="statTotalInvested" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
-          <p class="mb-0 text-xs font-medium text-subtle">
-            ปันผลลงทุนต่อ: <span id="statDividendReinvest" class="text-muted">฿0.00</span>
-          </p>
+          <p id="statTotalInvestedSub" class="mb-0 truncate text-xs font-medium text-subtle">ต้นทุนรวมในหน่วยบาท</p>
         </div>
       </div>
     </div>
 
-    {{! 4) กำไร/ขาดทุนสุทธิ }}
+    {{! 3) กำไร/ขาดทุนสุทธิรวม }}
     <div class="card">
       <div class="card-body flex items-center gap-5">
-        <span id="statNetPLIcon" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+        <span id="statTotalNetPLIcon" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="28"
@@ -166,11 +151,25 @@
           </svg>
         </span>
         <div class="min-w-0">
-          <p class="mb-1 text-sm font-medium text-subtle">กำไร/ขาดทุนสุทธิ</p>
-          <p id="statNetPL" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p class="mb-1 text-sm font-medium text-subtle">กำไร/ขาดทุนสุทธิรวม</p>
+          <p id="statTotalNetPL" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
           <p class="mb-0 flex items-center gap-1.5 text-xs font-semibold">
-            <span id="statNetPLPercent" class="inline-flex items-center rounded-full bg-primary-lighter px-2 py-0.5 text-primary">0.00%</span>
+            <span id="statTotalNetPLPercent" class="inline-flex items-center rounded-full bg-primary-lighter px-2 py-0.5 text-primary">0.00%</span>
           </p>
+        </div>
+      </div>
+    </div>
+
+    {{! 4) สินทรัพย์ที่ถือทั้งหมด }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-warning-lighter text-warning-dark">
+          {{> icons/star size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">สินทรัพย์ที่ถือทั้งหมด</p>
+          <p id="statTotalAssetsCount" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">0 รายการ</p>
+          <p id="statTotalAssetsDetail" class="mb-0 truncate text-xs font-medium text-subtle">กองทุน 0 &bull; หุ้นสหรัฐฯ 0</p>
         </div>
       </div>
     </div>
@@ -178,102 +177,111 @@
 
   {{! Charts Row }}
   <div class="mt-8 grid gap-6 xl:grid-cols-2 3xl:gap-8.5">
-    {{! Portfolio Allocation Donut Chart }}
+    {{! Asset Allocation Donut Chart }}
     <div class="card">
       <div class="card-body flex flex-col">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="card-title mb-1">สัดส่วนกองทุน</h3>
-            <p class="card-subtitle mb-0 text-sm">Portfolio Allocation ตามมูลค่าตลาดปัจจุบัน</p>
+            <h3 class="card-title mb-1">สัดส่วนตามประเภทสินทรัพย์</h3>
+            <p class="card-subtitle mb-0 text-sm">Asset Type Allocation (กองทุนรวม vs หุ้นสหรัฐฯ)</p>
           </div>
         </div>
-        <div id="allocationChart" class="mt-4 h-80 w-full" role="img" aria-label="สัดส่วนกองทุน"></div>
-        <div id="allocationEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+        <div id="overviewAllocationChart" class="mt-4 h-80 w-full" role="img" aria-label="สัดส่วนตามประเภทสินทรัพย์"></div>
+        <div id="overviewAllocationEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
           <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
             {{> icons/wallet size=26 class="stroke-[1.5]"}}
           </span>
-          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีข้อมูลสัดส่วนกองทุน</p>
-          <p class="mb-0 text-sm">เพิ่มกองทุนและบันทึกรายการซื้อเพื่อดูสัดส่วนพอร์ต</p>
+          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีข้อมูลสัดส่วนการลงทุน</p>
+          <p class="mb-0 text-sm">เริ่มต้นเพิ่มกองทุนรวมหรือหุ้นสหรัฐฯ และบันทึกรายการซื้อ</p>
         </div>
       </div>
     </div>
 
-    {{! Monthly Investment Bar+Line Chart }}
+    {{! Combined Monthly DCA Chart }}
     <div class="card">
       <div class="card-body flex flex-col">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="card-title mb-1">ยอดเงินลงทุนรายเดือน</h3>
-            <p class="card-subtitle mb-0 text-sm">เงินลงทุนสุทธิรายเดือนและยอดลงทุนสะสม (Monthly Investment)</p>
+            <h3 class="card-title mb-1">ยอดเงินลงทุนรายเดือนรวม</h3>
+            <p class="card-subtitle mb-0 text-sm">เงินลงทุนสุทธิรายเดือนแยกตามประเภทสินทรัพย์และยอดสะสม (THB)</p>
           </div>
         </div>
-        <div id="monthlyChart" class="mt-4 h-80 w-full" role="img" aria-label="ยอดเงินลงทุนรายเดือน"></div>
-        <div id="monthlyEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+        <div id="overviewMonthlyChart" class="mt-4 h-80 w-full" role="img" aria-label="ยอดเงินลงทุนรายเดือนรวม"></div>
+        <div id="overviewMonthlyEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
           <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
             {{> icons/chart-column size=26 class="stroke-[1.5]"}}
           </span>
           <p class="mb-1 text-base font-medium text-muted">ยังไม่มีประวัติการลงทุนรายเดือน</p>
-          <p class="mb-0 text-sm">บันทึกรายการซื้อ/ขายเพื่อติดตามกระแสเงินลงทุนรายเดือน</p>
+          <p class="mb-0 text-sm">บันทึกรายการซื้อ/ขายในกองทุนรวมหรือหุ้นสหรัฐฯ เพื่อติดตามกระแสเงินลงทุน</p>
         </div>
       </div>
     </div>
   </div>
 
-  {{! Holdings Summary Table Card }}
+  {{! Asset Type Summary Cards }}
+  <div class="mt-8">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="mb-0.5 text-xl font-bold text-muted">สรุปแยกตามประเภทสินทรัพย์</h3>
+        <p class="mb-0 text-sm text-subtle">เปรียบเทียบมูลค่า ต้นทุน และผลตอบแทนของแต่ละพอร์ต</p>
+      </div>
+    </div>
+    <div id="assetTypeCards" class="grid gap-6 md:grid-cols-2 3xl:gap-8.5"></div>
+  </div>
+
+  {{! Top Holdings Table Card }}
   <div class="card mt-8">
     <div class="card-body">
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 class="card-title mb-1">สรุปการถือครองกองทุน</h3>
-          <p class="card-subtitle mb-0 text-sm">คลิกที่ชื่อกองทุนเพื่อดูประวัติการซื้อ/ขายทั้งหมดของกองทุนนั้น</p>
+          <h3 class="card-title mb-1">สินทรัพย์มูลค่าสูงสุด (Top Holdings)</h3>
+          <p class="card-subtitle mb-0 text-sm">รวมทุกประเภทสินทรัพย์ แสดงมูลค่าในหน่วยบาท (THB) เรียงตามมูลค่าตลาด</p>
         </div>
-        <div class="flex items-center gap-3">
-          <a href="{{@root.root}}funds.html" class="btn btn-subtle-info btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
-            จัดการกองทุน
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="{{@root.root}}funds-dashboard.html" class="btn btn-subtle-primary btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            Dashboard กองทุน
           </a>
-          <a href="{{@root.root}}transactions.html" class="btn btn-subtle-primary btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
-            + บันทึกรายการ
+          <a href="{{@root.root}}us-dashboard.html" class="btn btn-subtle-info btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            Dashboard หุ้นสหรัฐฯ
           </a>
         </div>
       </div>
 
       {{! Table Wrapper }}
-      <div id="holdingsTableWrap" class="overflow-x-auto">
-        <table class="w-full min-w-[960px] border-collapse text-sm">
+      <div id="topHoldingsTableWrap" class="overflow-x-auto">
+        <table class="w-full min-w-[860px] border-collapse text-sm">
           <thead>
             <tr class="border-b border-default bg-subtle/60 text-xs font-semibold tracking-wide text-subtle uppercase">
-              <th class="rounded-s-lg px-4 py-3.5 text-start">กองทุน (Ticker)</th>
+              <th class="rounded-s-lg px-4 py-3.5 text-center w-12">#</th>
+              <th class="px-4 py-3.5 text-start">สินทรัพย์ (Ticker)</th>
+              <th class="px-4 py-3.5 text-start">ประเภทสินทรัพย์</th>
               <th class="px-4 py-3.5 text-start">แพลตฟอร์ม</th>
-              <th class="px-4 py-3.5 text-end">จำนวนหน่วย</th>
-              <th class="px-4 py-3.5 text-end">ราคาเฉลี่ย (Avg Cost)</th>
-              <th class="px-4 py-3.5 text-end">NAV ล่าสุด</th>
-              <th class="px-4 py-3.5 text-end">เงินต้นจริง</th>
-              <th class="px-4 py-3.5 text-end">ปันผลลงทุนต่อ</th>
-              <th class="px-4 py-3.5 text-end">มูลค่าปัจจุบัน</th>
-              <th class="px-4 py-3.5 text-end">กำไร/ขาดทุน</th>
-              <th class="rounded-e-lg px-4 py-3.5 text-end">สัดส่วน %</th>
+              <th class="px-4 py-3.5 text-end">เงินลงทุน (THB)</th>
+              <th class="px-4 py-3.5 text-end">มูลค่าปัจจุบัน (THB)</th>
+              <th class="px-4 py-3.5 text-end">กำไร/ขาดทุน (THB)</th>
+              <th class="rounded-e-lg px-4 py-3.5 text-end">สัดส่วนพอร์ตรวม</th>
             </tr>
           </thead>
-          <tbody id="holdingsTableBody" class="divide-y divide-subtle text-default"></tbody>
-          <tfoot id="holdingsTableFoot" class="border-t-2 border-default bg-subtle/40 font-semibold text-muted"></tfoot>
+          <tbody id="topHoldingsTableBody" class="divide-y divide-subtle text-default"></tbody>
+          <tfoot id="topHoldingsTableFoot" class="border-t-2 border-default bg-subtle/40 font-semibold text-muted"></tfoot>
         </table>
       </div>
 
       {{! Empty State }}
-      <div id="holdingsEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
+      <div id="topHoldingsEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
         <span class="mb-4 flex size-16 items-center justify-center rounded-full bg-primary-lighter text-primary">
           {{> icons/wallet size=30 class="stroke-[1.5]"}}
         </span>
-        <h4 class="mb-1.5 text-lg font-semibold text-muted">ยังไม่มีข้อมูลกองทุนในพอร์ต</h4>
+        <h4 class="mb-1.5 text-lg font-semibold text-muted">ยังไม่มีสินทรัพย์ในพอร์ต</h4>
         <p class="mb-6 max-w-md text-sm text-subtle">
-          เริ่มต้นสร้างพอร์ตกองทุนของคุณโดยเพิ่มรายชื่อกองทุน จากนั้นบันทึกรายการซื้อ/ขายหรือนำเข้าจากไฟล์ CSV
+          เริ่มต้นสร้างพอร์ตการลงทุนของคุณได้ทั้งกองทุนรวมและหุ้นสหรัฐฯ
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3">
-          <a href="{{@root.root}}funds.html" class="btn btn-outline-info text-base">
-            เพิ่มรายชื่อกองทุน
-          </a>
           <a href="{{@root.root}}transactions.html" class="btn btn-primary text-base">
-            + บันทึกรายการซื้อ/ขาย
+            + บันทึกกองทุนรวม
+          </a>
+          <a href="{{@root.root}}us-transactions.html" class="btn btn-outline-info text-base">
+            + บันทึกหุ้นสหรัฐฯ
           </a>
         </div>
       </div>

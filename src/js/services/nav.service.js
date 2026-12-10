@@ -1,5 +1,13 @@
 import { PRICE_SOURCES, normalizeTicker } from '../dto/fund.dto.js';
 import { updateFundNav } from './funds.service.js';
+import {
+  CACHE_TTL_MS,
+  getCachedValue,
+  setCachedValue,
+  fetchWithRetry,
+} from './price-cache.js';
+
+const CACHE_NS_FUND_NAV = 'fund_nav';
 
 function getNavApiUrl() {
   const env = import.meta.env || {};
@@ -10,7 +18,20 @@ export function isNavApiConfigured() {
   return Boolean(getNavApiUrl());
 }
 
-export async function fetchNavForTicker(ticker) {
+export async function fetchNavForTicker(ticker, { forceRefresh = false } = {}) {
+  const symbol = normalizeTicker(ticker);
+  if (!symbol) {
+    throw new Error('กรุณาระบุชื่อย่อกองทุน (Ticker)');
+  }
+
+  if (!forceRefresh) {
+    const cached = getCachedValue(CACHE_NS_FUND_NAV, symbol);
+    const cachedNum = Number(cached);
+    if (Number.isFinite(cachedNum) && cachedNum > 0) {
+      return cachedNum;
+    }
+  }
+
   const apiUrl = getNavApiUrl();
   if (!apiUrl) {
     throw new Error(
@@ -18,15 +39,11 @@ export async function fetchNavForTicker(ticker) {
     );
   }
 
-  const symbol = normalizeTicker(ticker);
-  if (!symbol) {
-    throw new Error('กรุณาระบุชื่อย่อกองทุน (Ticker)');
-  }
-
   const separator = apiUrl.includes('?') ? '&' : '?';
-  const url = `${apiUrl}${separator}ticker=${encodeURIComponent(symbol)}`;
+  const refreshParam = forceRefresh ? '&refresh=1' : '';
+  const url = `${apiUrl}${separator}ticker=${encodeURIComponent(symbol)}${refreshParam}`;
 
-  const response = await fetch(url, { method: 'GET' });
+  const response = await fetchWithRetry(url, { method: 'GET' });
   if (!response.ok) {
     throw new Error(`ไม่สามารถดึงราคา NAV ได้ (HTTP ${response.status})`);
   }
@@ -44,10 +61,11 @@ export async function fetchNavForTicker(ticker) {
     throw new Error(errMsg);
   }
 
+  setCachedValue(CACHE_NS_FUND_NAV, symbol, nav, CACHE_TTL_MS.FUND_NAV);
   return nav;
 }
 
-export async function syncSingleFundNav(fund) {
+export async function syncSingleFundNav(fund, { forceRefresh = false } = {}) {
   if (!fund) {
     throw new Error('ไม่พบข้อมูลกองทุน');
   }
@@ -62,7 +80,7 @@ export async function syncSingleFundNav(fund) {
     };
   }
 
-  const nav = await fetchNavForTicker(fund.ticker);
+  const nav = await fetchNavForTicker(fund.ticker, { forceRefresh });
   if (fund.id) {
     await updateFundNav(fund.id, nav);
   }
@@ -75,14 +93,7 @@ export async function syncSingleFundNav(fund) {
   };
 }
 
-export async function syncAllFundNavs(funds = []) {
-  const apiUrl = getNavApiUrl();
-  if (!apiUrl) {
-    throw new Error(
-      'ยังไม่ได้ตั้งค่า VITE_NAV_API_URL กรุณาตั้งค่า Google Apps Script Web App URL ในไฟล์ .env',
-    );
-  }
-
+export async function syncAllFundNavs(funds = [], { forceRefresh = false } = {}) {
   const autoFunds = funds.filter(
     (f) => f && f.priceSource !== PRICE_SOURCES.MANUAL && normalizeTicker(f.ticker),
   );
@@ -93,6 +104,7 @@ export async function syncAllFundNavs(funds = []) {
       updated: 0,
       failed: 0,
       skipped,
+      fromCache: 0,
       results: [],
       errors: {},
     };
@@ -101,43 +113,83 @@ export async function syncAllFundNavs(funds = []) {
   const uniqueTickers = [
     ...new Set(autoFunds.map((f) => normalizeTicker(f.ticker))),
   ];
-  const separator = apiUrl.includes('?') ? '&' : '?';
-  const url = `${apiUrl}${separator}tickers=${encodeURIComponent(uniqueTickers.join(','))}`;
 
-  const response = await fetch(url, { method: 'GET' });
-  if (!response.ok) {
-    throw new Error(`ไม่สามารถเชื่อมต่อ NAV API ได้ (HTTP ${response.status})`);
+  const navLookup = new Map();
+  const cachedTickerSet = new Set();
+  const missTickers = [];
+
+  for (const symbol of uniqueTickers) {
+    if (!forceRefresh) {
+      const cached = getCachedValue(CACHE_NS_FUND_NAV, symbol);
+      const cachedNum = Number(cached);
+      if (Number.isFinite(cachedNum) && cachedNum > 0) {
+        navLookup.set(symbol, cachedNum);
+        cachedTickerSet.add(symbol);
+        continue;
+      }
+    }
+    missTickers.push(symbol);
   }
 
-  const json = await response.json();
-  const data = json?.data || {};
-  const apiErrors = json?.errors || {};
+  let apiErrors = {};
 
-  // Build case-insensitive lookup from response data
-  const navLookup = new Map();
-  for (const [k, v] of Object.entries(data)) {
-    const parsed = Number(v);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      navLookup.set(normalizeTicker(k), parsed);
+  if (missTickers.length > 0) {
+    const apiUrl = getNavApiUrl();
+    if (!apiUrl) {
+      throw new Error(
+        'ยังไม่ได้ตั้งค่า VITE_NAV_API_URL กรุณาตั้งค่า Google Apps Script Web App URL ในไฟล์ .env',
+      );
+    }
+
+    const separator = apiUrl.includes('?') ? '&' : '?';
+    const refreshParam = forceRefresh ? '&refresh=1' : '';
+    const url = `${apiUrl}${separator}tickers=${encodeURIComponent(missTickers.join(','))}${refreshParam}`;
+
+    const response = await fetchWithRetry(url, { method: 'GET' });
+    if (!response.ok) {
+      throw new Error(`ไม่สามารถเชื่อมต่อ NAV API ได้ (HTTP ${response.status})`);
+    }
+
+    const json = await response.json();
+    const data = json?.data || {};
+    apiErrors = json?.errors || {};
+
+    // Build case-insensitive lookup from response data and populate cache
+    for (const [k, v] of Object.entries(data)) {
+      const parsed = Number(v);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        const normKey = normalizeTicker(k);
+        navLookup.set(normKey, parsed);
+        setCachedValue(CACHE_NS_FUND_NAV, normKey, parsed, CACHE_TTL_MS.FUND_NAV);
+      }
     }
   }
 
   let updated = 0;
   let failed = 0;
+  let fromCache = 0;
   const results = [];
   const errors = {};
 
   for (const fund of autoFunds) {
     const symbol = normalizeTicker(fund.ticker);
     const nav = navLookup.get(symbol);
+    const isCached = cachedTickerSet.has(symbol);
 
     if (nav !== undefined) {
+      if (isCached) fromCache += 1;
       try {
-        if (fund.id) {
+        if (fund.id && (!isCached || Number(fund.currentNav) !== nav)) {
           await updateFundNav(fund.id, nav);
         }
         updated += 1;
-        results.push({ id: fund.id, ticker: symbol, nav, updated: true });
+        results.push({
+          id: fund.id,
+          ticker: symbol,
+          nav,
+          updated: true,
+          fromCache: isCached,
+        });
       } catch (err) {
         failed += 1;
         errors[symbol] = err?.message || 'บันทึก NAV ลงฐานข้อมูลไม่สำเร็จ';
@@ -155,6 +207,7 @@ export async function syncAllFundNavs(funds = []) {
     updated,
     failed,
     skipped,
+    fromCache,
     results,
     errors,
   };

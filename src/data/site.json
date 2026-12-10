@@ -1,25 +1,64 @@
 {
   "name": "FundPort",
-  "tagline": "Mutual Fund Tracker",
-  "description": "Mutual Fund Portfolio Tracker powered by Firebase.",
-  "nav": [
+  "tagline": "Multi-Asset Portfolio Tracker",
+  "description": "Multi-Asset Portfolio Tracker powered by Firebase.",
+  "navGroups": [
     {
-      "page": "dashboard",
-      "name": "Dashboard",
-      "icon": "house",
-      "href": "index.html"
+      "label": "ภาพรวม",
+      "items": [
+        {
+          "page": "overview",
+          "name": "สัดส่วนการลงทุน",
+          "icon": "house",
+          "href": "index.html"
+        }
+      ]
     },
     {
-      "page": "transactions",
-      "name": "Transactions",
-      "icon": "align-left",
-      "href": "transactions.html"
+      "label": "กองทุนรวม",
+      "items": [
+        {
+          "page": "funds-dashboard",
+          "name": "Dashboard กองทุน",
+          "icon": "chart-column",
+          "href": "funds-dashboard.html"
+        },
+        {
+          "page": "transactions",
+          "name": "รายการซื้อขายกองทุน",
+          "icon": "align-left",
+          "href": "transactions.html"
+        },
+        {
+          "page": "funds",
+          "name": "จัดการกองทุน",
+          "icon": "wallet",
+          "href": "funds.html"
+        }
+      ]
     },
     {
-      "page": "funds",
-      "name": "Funds",
-      "icon": "wallet",
-      "href": "funds.html"
+      "label": "หุ้นสหรัฐฯ",
+      "items": [
+        {
+          "page": "us-dashboard",
+          "name": "Dashboard หุ้นสหรัฐฯ",
+          "icon": "chart-column",
+          "href": "us-dashboard.html"
+        },
+        {
+          "page": "us-transactions",
+          "name": "รายการซื้อขายหุ้นสหรัฐฯ",
+          "icon": "align-left",
+          "href": "us-transactions.html"
+        },
+        {
+          "page": "us-stocks",
+          "name": "จัดการหุ้นสหรัฐฯ",
+          "icon": "wallet",
+          "href": "us-stocks.html"
+        }
+      ]
     }
   ]
 }
