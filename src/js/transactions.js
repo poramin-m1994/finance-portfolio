@@ -16,6 +16,7 @@ import {
   downloadCsvTemplate,
   parseTransactionsCsv,
 } from './services/csv.service.js';
+import { exportFundsTransactionsReport } from './services/report.service.js';
 import {
   formatTHB,
   formatNav,
@@ -41,6 +42,8 @@ const els = {
   openAddTxBtn: document.getElementById('openAddTxBtn'),
   downloadCsvTemplateBtn: document.getElementById('downloadCsvTemplateBtn'),
   openImportCsvBtn: document.getElementById('openImportCsvBtn'),
+  exportFundsTxCsvBtn: document.getElementById('exportFundsTxCsvBtn'),
+  exportFundsTxPdfBtn: document.getElementById('exportFundsTxPdfBtn'),
 
   filterFund: document.getElementById('filterFund'),
   filterType: document.getElementById('filterType'),
@@ -844,6 +847,56 @@ function bindEvents() {
     renderFundSummary();
     renderTransactionsTable();
   });
+
+  const handleExportFundsTx = (format) => {
+    const filteredTransactions = getFilteredTransactions();
+    if (filteredTransactions.length === 0) {
+      showToast('ไม่มีรายการธุรกรรมสำหรับออกรายงาน', 'warning');
+      return;
+    }
+
+    const fundMap = new Map();
+    for (const f of state.funds) {
+      if (f.id) fundMap.set(f.id, f);
+      const key = normalizeKey(f.ticker);
+      if (key && !fundMap.has(key)) fundMap.set(key, f);
+    }
+
+    const filterParts = [];
+    const selectedFundId = els.filterFund?.value || '';
+    if (selectedFundId) {
+      const f = getFundById(selectedFundId);
+      filterParts.push(`กองทุน: ${f ? f.ticker : selectedFundId}`);
+    }
+    const selectedType = els.filterType?.value || '';
+    if (selectedType) {
+      filterParts.push(`ประเภท: ${selectedType}`);
+    }
+    const selectedSource = els.filterFundingSource?.value || '';
+    if (selectedSource) {
+      filterParts.push(
+        `ประเภทเงิน: ${FUNDING_SOURCE_LABELS[selectedSource] || selectedSource}`,
+      );
+    }
+    const filterSummary = filterParts.length > 0 ? filterParts.join(' • ') : 'ทั้งหมด';
+
+    try {
+      exportFundsTransactionsReport(format, {
+        transactions: filteredTransactions,
+        fundMap,
+        filterSummary,
+      });
+      if (format === 'csv') {
+        showToast('ดาวน์โหลดรายงาน CSV เรียบร้อยแล้ว', 'success');
+      }
+    } catch (err) {
+      console.error('[transactions] export report error:', err);
+      showToast(err?.message || 'ไม่สามารถออกรายงานได้', 'error');
+    }
+  };
+
+  els.exportFundsTxCsvBtn?.addEventListener('click', () => handleExportFundsTx('csv'));
+  els.exportFundsTxPdfBtn?.addEventListener('click', () => handleExportFundsTx('pdf'));
 
   els.txTableBody?.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');

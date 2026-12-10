@@ -120,6 +120,43 @@
         </select>
       </div>
 
+      {{! Export Report Dropdown }}
+      <div class="dropdown w-full sm:w-auto">
+        <button
+          type="button"
+          id="exportUsDashMenuBtn"
+          class="btn btn-outline-info h-12 w-full shrink-0 justify-center bg-default text-sm shadow-(--shadow-card) sm:w-auto sm:text-base"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          {{> icons/download size=18 class="stroke-[1.75]"}}
+          <span>ออกรายงาน</span>
+          {{> icons/chevron-down size=16 class="stroke-[2]"}}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end min-w-56 p-1.5">
+          <button
+            type="button"
+            id="exportUsDashCsvBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm text-default"
+          >
+            {{> icons/file size=16 class="text-primary"}}
+            <span>ดาวน์โหลด CSV (.csv)</span>
+          </button>
+          <button
+            type="button"
+            id="exportUsDashPdfBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm text-default"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-info" aria-hidden="true">
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+              <rect x="6" y="14" width="12" height="8" rx="1" />
+            </svg>
+            <span>พิมพ์ / บันทึกเป็น PDF</span>
+          </button>
+        </div>
+      </div>
+
       {{! Sync Stock Prices & FX button }}
       <button
         type="button"

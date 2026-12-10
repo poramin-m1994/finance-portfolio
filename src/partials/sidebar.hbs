@@ -19,11 +19,30 @@
     {{! navigation grouped by section }}
     <nav class="mt-8 flex flex-col gap-6 ps-12.5 pe-10">
       {{#each @root.site.navGroups}}
-        <div>
-          <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
-            {{label}}
-          </p>
-          <div class="list-group gap-1.5">
+        <div data-nav-group="{{id}}">
+          {{#if collapsible}}
+            <button
+              type="button"
+              data-nav-group-toggle="{{id}}"
+              aria-expanded="true"
+              aria-controls="nav-group-{{id}}"
+              class="mb-2 flex w-full items-center justify-between rounded-lg px-5 py-1.5 text-start text-xs font-semibold tracking-wider text-subtle uppercase transition-colors hover:bg-muted/50 hover:text-muted"
+            >
+              <span>{{label}}</span>
+              <span data-nav-group-chevron="{{id}}" class="inline-flex shrink-0 transition-transform duration-200">
+                {{> icons/chevron-down size=15 class="stroke-[2]"}}
+              </span>
+            </button>
+          {{else}}
+            <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
+              {{label}}
+            </p>
+          {{/if}}
+          <div
+            id="nav-group-{{id}}"
+            {{#if collapsible}}data-nav-group-panel="{{id}}"{{/if}}
+            class="list-group gap-1.5"
+          >
             {{#each items}}
               <a
                 href="{{@root.root}}{{href}}"

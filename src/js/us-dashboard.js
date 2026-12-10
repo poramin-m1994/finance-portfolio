@@ -16,6 +16,7 @@ import {
   syncUsdThbRate,
 } from './services/us-price.service.js';
 import { calculateUsPortfolio } from './services/us-portfolio.calc.js';
+import { exportUsDashboardReport } from './services/report.service.js';
 import {
   formatTHB,
   formatUSD,
@@ -120,6 +121,7 @@ function formatCompactMoney(v, currency) {
 
 let allStocks = [];
 let allTransactions = [];
+let currentPortfolio = null;
 let fxInfo = { rate: 34.0, source: 'default', updatedAt: null };
 let selectedSubtype = 'ALL';
 let selectedPlatform = 'ALL';
@@ -213,6 +215,8 @@ const els = {
   syncPricesBtn: () => document.getElementById('syncPricesBtn'),
   syncPricesIcon: () => document.getElementById('syncPricesIcon'),
   syncPricesBtnText: () => document.getElementById('syncPricesBtnText'),
+  exportUsDashCsvBtn: () => document.getElementById('exportUsDashCsvBtn'),
+  exportUsDashPdfBtn: () => document.getElementById('exportUsDashPdfBtn'),
 
   statMarketValue: () => document.getElementById('statMarketValue'),
   statMarketValueSub: () => document.getElementById('statMarketValueSub'),
@@ -942,12 +946,39 @@ function renderDashboard() {
   renderFxBadge();
   const { stocks, transactions } = getFilteredData();
   const portfolio = calculateUsPortfolio(stocks, transactions, fxInfo.rate);
+  currentPortfolio = portfolio;
 
   renderStats(portfolio.summary);
   renderAllocationChart(portfolio.holdings, portfolio.subtypeBreakdown);
   renderMonthlyChart(portfolio.monthlySeries);
   renderHoldingsTable(portfolio.holdings, portfolio.summary);
   ensureResizeObserver();
+}
+
+function handleExportReport(format) {
+  if (!currentPortfolio || !currentPortfolio.holdings || currentPortfolio.holdings.length === 0) {
+    showToast('ยังไม่มีข้อมูลหุ้นสหรัฐฯ สำหรับออกรายงาน', 'info');
+    return;
+  }
+
+  const subtypeLabel =
+    selectedSubtype === 'ALL'
+      ? 'ทุกประเภท'
+      : US_ASSET_SUBTYPE_LABELS[selectedSubtype] || selectedSubtype;
+  const platformLabel =
+    selectedPlatform === 'ALL' ? 'ทุกแพลตฟอร์ม' : selectedPlatform;
+
+  exportUsDashboardReport(format, {
+    portfolio: currentPortfolio,
+    currentFxRate: fxInfo.rate,
+    subtypeLabel,
+    platformLabel,
+    currency: displayCurrency,
+  });
+
+  if (format === 'csv') {
+    showToast('ดาวน์โหลดรายงานพอร์ตหุ้นสหรัฐฯ (CSV) แล้ว', 'success');
+  }
 }
 
 /* ---------- FX Modal ---------- */
@@ -1187,6 +1218,8 @@ function bindEvents() {
   });
 
   els.syncPricesBtn()?.addEventListener('click', handleSyncPrices);
+  els.exportUsDashCsvBtn()?.addEventListener('click', () => handleExportReport('csv'));
+  els.exportUsDashPdfBtn()?.addEventListener('click', () => handleExportReport('pdf'));
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !els.fxRateModal()?.classList.contains('hidden')) {

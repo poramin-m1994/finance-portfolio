@@ -19,22 +19,26 @@
       if (saved === 'dark') {
         document.documentElement.classList.add('dark');
       }
+      if (localStorage.getItem('fp_sidebar_desktop_collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
     } catch (_) {}
   })();
 </script>
-    <script type="module" crossorigin src="./assets/index-DZAbH6Ho.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/auth-yBfdeGkp.js">
-    <link rel="modulepreload" crossorigin href="./assets/installCanvasRenderer-Bt9UIdTx.js">
-    <link rel="modulepreload" crossorigin href="./assets/format-DpgofKLC.js">
-    <link rel="modulepreload" crossorigin href="./assets/funds.service-C6Kn7kTW.js">
-    <link rel="modulepreload" crossorigin href="./assets/transaction.dto-CzGCViBg.js">
-    <link rel="modulepreload" crossorigin href="./assets/portfolio.calc-JfHnwrsr.js">
+    <script type="module" crossorigin src="./assets/index-DZE5l16g.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/auth-DeJlqhQu.js">
+    <link rel="modulepreload" crossorigin href="./assets/installCanvasRenderer-P-rg87Vy.js">
+    <link rel="modulepreload" crossorigin href="./assets/format-BNciNXuv.js">
+    <link rel="modulepreload" crossorigin href="./assets/funds.service-Cdw56efs.js">
+    <link rel="modulepreload" crossorigin href="./assets/us-stock.dto-C3jsTYRo.js">
+    <link rel="modulepreload" crossorigin href="./assets/report.service-pS-1OGA8.js">
+    <link rel="modulepreload" crossorigin href="./assets/transactions.service-DXSJWQEm.js">
     <link rel="modulepreload" crossorigin href="./assets/price-cache-DqUTCPsU.js">
-    <link rel="modulepreload" crossorigin href="./assets/nav.service-DoGTcvfX.js">
-    <link rel="modulepreload" crossorigin href="./assets/fx.service-BHJaQnW5.js">
-    <link rel="modulepreload" crossorigin href="./assets/us-portfolio.calc-BeDa7Dpa.js">
-    <link rel="modulepreload" crossorigin href="./assets/us-price.service-CsNO2r8_.js">
-    <link rel="stylesheet" crossorigin href="./assets/auth-DKfrs4IB.css">
+    <link rel="modulepreload" crossorigin href="./assets/nav.service-C4vWHduB.js">
+    <link rel="modulepreload" crossorigin href="./assets/fx.service-DBN0SYYI.js">
+    <link rel="modulepreload" crossorigin href="./assets/us-transactions.service-DYpQiAGC.js">
+    <link rel="modulepreload" crossorigin href="./assets/us-price.service-BaYLknLd.js">
+    <link rel="stylesheet" crossorigin href="./assets/auth-Bhx7iU2v.css">
   </head>
   <body class="bg-subtle">
     <div id="auth-loading" class="fixed inset-0 z-50 flex items-center justify-center bg-subtle">
@@ -44,7 +48,7 @@
       </div>
     </div>
 
-    <div class="lg:grid lg:grid-cols-[var(--sidebar-width)_1fr]">
+    <div class="fp-app-shell lg:grid lg:grid-cols-[var(--sidebar-width)_1fr]">
       <aside
   class="offcanvas-lg offcanvas-start w-(--sidebar-width) bg-default lg:sticky lg:top-0 lg:h-dvh"
   tabindex="-1"
@@ -64,11 +68,15 @@
     </div>
 
     <nav class="mt-8 flex flex-col gap-6 ps-12.5 pe-10">
-        <div>
-          <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
-            ภาพรวม
-          </p>
-          <div class="list-group gap-1.5">
+        <div data-nav-group="overview">
+            <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
+              ภาพรวม
+            </p>
+          <div
+            id="nav-group-overview"
+            
+            class="list-group gap-1.5"
+          >
               <a
                 href="index.html"
                 class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base active font-bold"
@@ -79,11 +87,23 @@
               </a>
           </div>
         </div>
-        <div>
-          <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
-            กองทุนรวม
-          </p>
-          <div class="list-group gap-1.5">
+        <div data-nav-group="funds">
+            <button
+              type="button"
+              data-nav-group-toggle="funds"
+              aria-expanded="true"
+              aria-controls="nav-group-funds"
+              class="mb-2 flex w-full items-center justify-between rounded-lg px-5 py-1.5 text-start text-xs font-semibold tracking-wider text-subtle uppercase transition-colors hover:bg-muted/50 hover:text-muted"
+            >
+              <span>กองทุนรวม</span>
+              <span data-nav-group-chevron="funds" class="inline-flex shrink-0 transition-transform duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" class="stroke-[2]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 9 6 6 6-6" /></svg>              </span>
+            </button>
+          <div
+            id="nav-group-funds"
+            data-nav-group-panel="funds"
+            class="list-group gap-1.5"
+          >
               <a
                 href="funds-dashboard.html"
                 class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
@@ -107,11 +127,23 @@
               </a>
           </div>
         </div>
-        <div>
-          <p class="mb-2 px-5 text-xs font-semibold tracking-wider text-subtle uppercase">
-            หุ้นสหรัฐฯ
-          </p>
-          <div class="list-group gap-1.5">
+        <div data-nav-group="us-stocks">
+            <button
+              type="button"
+              data-nav-group-toggle="us-stocks"
+              aria-expanded="true"
+              aria-controls="nav-group-us-stocks"
+              class="mb-2 flex w-full items-center justify-between rounded-lg px-5 py-1.5 text-start text-xs font-semibold tracking-wider text-subtle uppercase transition-colors hover:bg-muted/50 hover:text-muted"
+            >
+              <span>หุ้นสหรัฐฯ</span>
+              <span data-nav-group-chevron="us-stocks" class="inline-flex shrink-0 transition-transform duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" class="stroke-[2]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 9 6 6 6-6" /></svg>              </span>
+            </button>
+          <div
+            id="nav-group-us-stocks"
+            data-nav-group-panel="us-stocks"
+            class="list-group gap-1.5"
+          >
               <a
                 href="us-dashboard.html"
                 class="list-group-item list-group-item-action relative flex h-12 items-center gap-4 rounded-lg border-0 text-base "
@@ -189,6 +221,51 @@
       >
         FundPort<span class="text-primary">.</span>
       </a>
+
+      <button
+        type="button"
+        data-sidebar-toggle
+        class="btn btn-icon hidden size-10 shrink-0 items-center justify-center rounded-xl border border-default bg-default text-muted shadow-(--shadow-card) transition-colors hover:bg-muted/60 lg:inline-flex"
+        title="ซ่อนแถบเมนูด้านข้าง"
+        aria-label="ซ่อนแถบเมนูด้านข้าง"
+        aria-pressed="false"
+      >
+        <svg
+          data-sidebar-icon-collapse
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M9 3v18" />
+          <path d="m16 15-3-3 3-3" />
+        </svg>
+        <svg
+          data-sidebar-icon-expand
+          class="hidden"
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M9 3v18" />
+          <path d="m14 9 3 3-3 3" />
+        </svg>
+      </button>
 
       <h1 class="mb-0 hidden truncate text-2xl font-bold text-muted md:block">สัดส่วนการลงทุน</h1>
     </div>
@@ -355,6 +432,33 @@
         <span class="text-subtle">USD/THB</span>
         <span id="fxRateBadgeValue" class="font-bold text-muted tabular-nums">—</span>
       </a>
+
+      <div class="dropdown">
+        <button
+          type="button"
+          class="btn btn-outline-info h-12 w-full justify-center bg-default text-base shadow-(--shadow-card) sm:w-auto"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="shrink-0 stroke-[1.75]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>          <span>ออกรายงาน</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="shrink-0 stroke-[2]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 9 6 6 6-6" /></svg>        </button>
+        <div class="dropdown-menu dropdown-menu-end min-w-56 p-1.5">
+          <button
+            type="button"
+            id="exportOverviewCsvBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium text-default"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="shrink-0 text-primary stroke-[1.75]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg>            <span>ดาวน์โหลด CSV (.csv)</span>
+          </button>
+          <button
+            type="button"
+            id="exportOverviewPdfBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium text-default"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="shrink-0 text-info stroke-[1.75]" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>            <span>พิมพ์ / บันทึกเป็น PDF</span>
+          </button>
+        </div>
+      </div>
 
       <button
         type="button"

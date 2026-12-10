@@ -17,6 +17,9 @@
       if (saved === 'dark') {
         document.documentElement.classList.add('dark');
       }
+      if (localStorage.getItem('fp_sidebar_desktop_collapsed') === 'true') {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
     } catch (_) {}
   })();
 </script>

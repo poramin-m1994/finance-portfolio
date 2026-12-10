@@ -4,7 +4,9 @@
   "description": "Multi-Asset Portfolio Tracker powered by Firebase.",
   "navGroups": [
     {
+      "id": "overview",
       "label": "ภาพรวม",
+      "collapsible": false,
       "items": [
         {
           "page": "overview",
@@ -15,7 +17,9 @@
       ]
     },
     {
+      "id": "funds",
       "label": "กองทุนรวม",
+      "collapsible": true,
       "items": [
         {
           "page": "funds-dashboard",
@@ -38,7 +42,9 @@
       ]
     },
     {
+      "id": "us-stocks",
       "label": "หุ้นสหรัฐฯ",
+      "collapsible": true,
       "items": [
         {
           "page": "us-dashboard",

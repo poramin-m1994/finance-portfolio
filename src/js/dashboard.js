@@ -8,6 +8,7 @@ import { getAllFunds } from './services/funds.service.js';
 import { getAllTransactions } from './services/transactions.service.js';
 import { syncAllFundNavs, isNavApiConfigured } from './services/nav.service.js';
 import { calculatePortfolio } from './services/portfolio.calc.js';
+import { exportFundsDashboardReport } from './services/report.service.js';
 import {
   formatTHB,
   formatNav,
@@ -109,6 +110,7 @@ const MASKED_AMOUNT = '******';
 let allFunds = [];
 let allTransactions = [];
 let selectedPlatform = 'ALL';
+let currentPortfolio = null;
 let hideAmounts = (() => {
   try {
     return localStorage.getItem(PRIVACY_STORAGE_KEY) === 'true';
@@ -183,6 +185,8 @@ const els = {
   syncNavBtn: () => document.getElementById('syncNavBtn'),
   syncNavIcon: () => document.getElementById('syncNavIcon'),
   syncNavBtnText: () => document.getElementById('syncNavBtnText'),
+  exportFundsCsvBtn: () => document.getElementById('exportFundsCsvBtn'),
+  exportFundsPdfBtn: () => document.getElementById('exportFundsPdfBtn'),
 
   statMarketValue: () => document.getElementById('statMarketValue'),
   statFundCount: () => document.getElementById('statFundCount'),
@@ -686,6 +690,7 @@ function renderHoldingsTable(holdings, summary) {
 function renderDashboard() {
   const { funds, transactions } = getFilteredData();
   const portfolio = calculatePortfolio(funds, transactions);
+  currentPortfolio = portfolio;
 
   renderStats(portfolio.summary);
   renderAllocationChart(portfolio.holdings);
@@ -798,6 +803,37 @@ function bindEvents() {
   const syncBtn = els.syncNavBtn();
   if (syncBtn) {
     syncBtn.addEventListener('click', handleSyncNav);
+  }
+
+  const handleExportFunds = (format) => {
+    if (!currentPortfolio) {
+      showToast('ยังไม่มีข้อมูลสำหรับออกรายงาน', 'warning');
+      return;
+    }
+    const platformLabel =
+      selectedPlatform === 'ALL' ? 'ทุกแพลตฟอร์ม' : selectedPlatform;
+    try {
+      exportFundsDashboardReport(format, {
+        portfolio: currentPortfolio,
+        platformLabel,
+      });
+      if (format === 'csv') {
+        showToast('ดาวน์โหลดรายงาน CSV เรียบร้อยแล้ว', 'success');
+      }
+    } catch (err) {
+      console.error('[dashboard] export report error:', err);
+      showToast(err?.message || 'ไม่สามารถออกรายงานได้', 'error');
+    }
+  };
+
+  const exportCsvBtn = els.exportFundsCsvBtn();
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', () => handleExportFunds('csv'));
+  }
+
+  const exportPdfBtn = els.exportFundsPdfBtn();
+  if (exportPdfBtn) {
+    exportPdfBtn.addEventListener('click', () => handleExportFunds('pdf'));
   }
 
   window.addEventListener('fp:theme-changed', () => {

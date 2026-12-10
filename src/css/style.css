@@ -422,3 +422,28 @@
 #auth-loading.hidden {
   display: none;
 }
+
+/* Desktop collapsible sidebar */
+@media (min-width: 1024px) {
+  .fp-app-shell {
+    transition: grid-template-columns 0.22s ease;
+  }
+
+  #sidebar {
+    transition: width 0.22s ease, opacity 0.18s ease;
+  }
+
+  :root.sidebar-collapsed .fp-app-shell {
+    grid-template-columns: 0px 1fr;
+  }
+
+  :root.sidebar-collapsed #sidebar {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    border: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}

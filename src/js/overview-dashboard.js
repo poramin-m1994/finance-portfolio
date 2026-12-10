@@ -14,6 +14,7 @@ import { getUsdThbRate } from './services/fx.service.js';
 import { syncAllUsStockPrices, isUsPriceApiConfigured } from './services/us-price.service.js';
 import { calculateUsPortfolio } from './services/us-portfolio.calc.js';
 import { calculateOverviewPortfolio, ASSET_TYPES } from './services/overview.calc.js';
+import { exportOverviewReport } from './services/report.service.js';
 import {
   formatTHB,
   formatUSD,
@@ -165,6 +166,7 @@ let allFundTransactions = [];
 let allUsStocks = [];
 let allUsTransactions = [];
 let fxInfo = { rate: 34.0, source: 'default', updatedAt: null };
+let currentOverview = null;
 
 let hideAmounts = (() => {
   try {
@@ -206,6 +208,8 @@ const els = {
   syncAllBtn: () => document.getElementById('syncAllBtn'),
   syncAllIcon: () => document.getElementById('syncAllIcon'),
   syncAllBtnText: () => document.getElementById('syncAllBtnText'),
+  exportOverviewCsvBtn: () => document.getElementById('exportOverviewCsvBtn'),
+  exportOverviewPdfBtn: () => document.getElementById('exportOverviewPdfBtn'),
 
   statTotalMarketValue: () => document.getElementById('statTotalMarketValue'),
   statAssetTypesCount: () => document.getElementById('statAssetTypesCount'),
@@ -776,6 +780,7 @@ function renderOverview() {
     usPortfolio,
     currentFxRate: fxInfo.rate,
   });
+  currentOverview = overview;
 
   const latestUpdatedAt = pickLatestTimestamp(
     fundsPortfolio.summary.lastNavUpdatedAt,
@@ -916,6 +921,35 @@ function bindEvents() {
   const syncBtn = els.syncAllBtn();
   if (syncBtn) {
     syncBtn.addEventListener('click', handleSyncAll);
+  }
+
+  const handleExportOverview = (format) => {
+    if (!currentOverview) {
+      showToast('ยังไม่มีข้อมูลสำหรับออกรายงาน', 'warning');
+      return;
+    }
+    try {
+      exportOverviewReport(format, {
+        overview: currentOverview,
+        currentFxRate: fxInfo.rate,
+      });
+      if (format === 'csv') {
+        showToast('ดาวน์โหลดรายงาน CSV เรียบร้อยแล้ว', 'success');
+      }
+    } catch (err) {
+      console.error('[overview] export report error:', err);
+      showToast(err?.message || 'ไม่สามารถออกรายงานได้', 'error');
+    }
+  };
+
+  const exportCsvBtn = els.exportOverviewCsvBtn();
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', () => handleExportOverview('csv'));
+  }
+
+  const exportPdfBtn = els.exportOverviewPdfBtn();
+  if (exportPdfBtn) {
+    exportPdfBtn.addEventListener('click', () => handleExportOverview('pdf'));
   }
 
   window.addEventListener('fp:theme-changed', () => {

@@ -25,6 +25,7 @@ import {
   downloadUsCsvTemplate,
   parseUsTransactionsCsv,
 } from './services/us-csv.service.js';
+import { exportUsTransactionsReport } from './services/report.service.js';
 import {
   formatTHB,
   formatUSD,
@@ -54,6 +55,8 @@ const els = {
   openAddTxBtn: document.getElementById('openAddTxBtn'),
   downloadCsvTemplateBtn: document.getElementById('downloadCsvTemplateBtn'),
   openImportCsvBtn: document.getElementById('openImportCsvBtn'),
+  exportUsTxCsvBtn: document.getElementById('exportUsTxCsvBtn'),
+  exportUsTxPdfBtn: document.getElementById('exportUsTxPdfBtn'),
 
   filterStock: document.getElementById('filterStock'),
   filterType: document.getElementById('filterType'),
@@ -921,10 +924,64 @@ async function handleConfirmCsvImport() {
   }
 }
 
+function buildActiveFilterSummary() {
+  const parts = [];
+  if (els.filterStock.value) {
+    const stock = getStockById(els.filterStock.value);
+    parts.push(`หุ้น: ${stock ? stock.ticker : els.filterStock.value}`);
+  }
+  if (els.filterType.value) {
+    parts.push(`ประเภท: ${els.filterType.value}`);
+  }
+  if (els.filterFundingSource.value) {
+    const label =
+      FUNDING_SOURCE_LABELS[els.filterFundingSource.value] ||
+      els.filterFundingSource.value;
+    parts.push(`ประเภทเงิน: ${label}`);
+  }
+  if (els.filterDateFrom.value || els.filterDateTo.value) {
+    const from = els.filterDateFrom.value ? formatDateTH(els.filterDateFrom.value) : '...';
+    const to = els.filterDateTo.value ? formatDateTH(els.filterDateTo.value) : '...';
+    parts.push(`ช่วงวันที่: ${from} – ${to}`);
+  }
+  return parts.length > 0 ? parts.join(' | ') : 'ทั้งหมด';
+}
+
+function handleExportTransactionsReport(format) {
+  const filteredTransactions = getFilteredTransactions();
+  if (filteredTransactions.length === 0) {
+    showToast('ไม่มีรายการธุรกรรมหุ้นสหรัฐฯ สำหรับออกรายงาน', 'info');
+    return;
+  }
+
+  const stockMap = new Map();
+  for (const s of state.stocks) {
+    if (s.id) stockMap.set(s.id, s);
+    if (s.ticker) stockMap.set(normalizeKey(s.ticker), s);
+  }
+
+  exportUsTransactionsReport(format, {
+    transactions: filteredTransactions,
+    stockMap,
+    currentFxRate: state.fxRate,
+    filterSummary: buildActiveFilterSummary(),
+  });
+
+  if (format === 'csv') {
+    showToast('ดาวน์โหลดรายงานธุรกรรมหุ้นสหรัฐฯ (CSV) แล้ว', 'success');
+  }
+}
+
 /* ---------- Events & Boot ---------- */
 
 function bindEvents() {
   els.openAddTxBtn?.addEventListener('click', openAddTxModal);
+  els.exportUsTxCsvBtn?.addEventListener('click', () =>
+    handleExportTransactionsReport('csv'),
+  );
+  els.exportUsTxPdfBtn?.addEventListener('click', () =>
+    handleExportTransactionsReport('pdf'),
+  );
 
   const handleDownloadTemplate = () => {
     downloadUsCsvTemplate();

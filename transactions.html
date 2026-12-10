@@ -7,6 +7,36 @@
     </div>
 
     <div class="flex w-full flex-wrap items-center gap-3 xl:w-auto xl:justify-end">
+      <div class="dropdown">
+        <button
+          type="button"
+          class="btn btn-outline-info bg-default text-sm sm:text-base"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          {{> icons/download size=18 class="shrink-0 stroke-[1.75]"}}
+          <span>ออกรายงาน</span>
+          {{> icons/chevron-down size=16 class="shrink-0 stroke-[2]"}}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end min-w-56 p-1.5">
+          <button
+            type="button"
+            id="exportFundsTxCsvBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium text-default"
+          >
+            {{> icons/file size=16 class="shrink-0 text-primary stroke-[1.75]"}}
+            <span>ดาวน์โหลด CSV (.csv)</span>
+          </button>
+          <button
+            type="button"
+            id="exportFundsTxPdfBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium text-default"
+          >
+            {{> icons/download size=16 class="shrink-0 text-info stroke-[1.75]"}}
+            <span>พิมพ์ / บันทึกเป็น PDF</span>
+          </button>
+        </div>
+      </div>
       <button type="button" id="downloadCsvTemplateBtn" class="btn btn-outline-info bg-default text-sm sm:text-base">
         {{> icons/download size=20 class="stroke-[1.75]"}}
         <span>ดาวน์โหลดไฟล์ตัวอย่าง CSV</span>
