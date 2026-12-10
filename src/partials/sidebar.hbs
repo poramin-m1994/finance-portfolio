@@ -17,64 +17,48 @@
     </div>
 
     {{! navigation }}
-    <nav class="mt-19 ps-12.5 pe-11.5">
+    <nav class="mt-14 ps-12.5 pe-11.5">
       <div class="list-group gap-3">
         {{#each @root.site.nav}}
-          {{#if children}}
-            {{! always-open group (Authentication) }}
-            <div class="list-group-item flex h-13.5 items-center gap-6.5 rounded-lg border-0">
-              {{> (concat 'icons/' icon) class="shrink-0 stroke-[1.5]"}}
-              <span>{{name}}</span>
-            </div>
-            {{#each children}}
-              <a href="{{@root.root}}{{href}}" class="list-group-item list-group-item-action -mt-2 flex h-11 items-center rounded-lg border-0 ps-[4.0625rem] text-base">
-                {{name}}
-              </a>
-            {{/each}}
-          {{else if href}}
-            <a
-              href="{{@root.root}}{{href}}"
-              class="list-group-item list-group-item-action relative flex h-13.5 items-center gap-6.5 rounded-lg border-0 {{#if (eq page ../page)}}active font-bold{{/if}}"
-              {{#if (eq page ../page)}}aria-current="page"{{/if}}
-            >
-              {{#if (eq page ../page)}}
-                {{! the green marker on the window edge }}
-                <span class="absolute -start-12.5 top-1.5 bottom-1.5 w-1.5 rounded-e-md bg-primary" aria-hidden="true"></span>
-              {{/if}}
-              {{> (concat 'icons/' icon) class="shrink-0 stroke-[1.5]"}}
-              <span>{{name}}</span>
-            </a>
-          {{else}}
-            {{! no page yet: Hummingbird's disabled list item }}
-            <span class="list-group-item disabled flex h-13.5 items-center gap-6.5 rounded-lg border-0" aria-disabled="true">
-              {{> (concat 'icons/' icon) class="shrink-0 stroke-[1.5]"}}
-              <span>{{name}}</span>
-            </span>
-          {{/if}}
+          <a
+            href="{{@root.root}}{{href}}"
+            class="list-group-item list-group-item-action relative flex h-13.5 items-center gap-6.5 rounded-lg border-0 {{#if (eq page ../page)}}active font-bold{{/if}}"
+            {{#if (eq page ../page)}}aria-current="page"{{/if}}
+          >
+            {{#if (eq page ../page)}}
+              {{! the green marker on the window edge }}
+              <span class="absolute -start-12.5 top-1.5 bottom-1.5 w-1.5 rounded-e-md bg-primary" aria-hidden="true"></span>
+            {{/if}}
+            {{> (concat 'icons/' icon) class="shrink-0 stroke-[1.5]"}}
+            <span>{{name}}</span>
+          </a>
         {{/each}}
       </div>
     </nav>
 
-    {{! promo }}
-    <div class="ms-11.5 me-10.5 mt-16">
-      <div class="relative flex items-center overflow-hidden rounded-lg bg-primary px-7 py-7 shadow-[0_20px_30px_-10px_rgb(0_0_0/0.18)]">
-        <div class="relative z-1 max-w-36">
-          <p class="mb-4 text-xs leading-[1.75] text-white">Please, organize your menus through button bellow!</p>
-          <a href="#" class="btn bg-default text-muted hover:bg-default/90">+Add Menus</a>
+    {{! quick action CTA card }}
+    <div class="ms-11.5 me-10.5 mt-14">
+      <div class="relative overflow-hidden rounded-xl bg-primary px-6 py-6 shadow-[0_20px_30px_-10px_rgb(0_176_116/0.28)]">
+        <span class="pointer-events-none absolute -end-8 -top-8 size-24 rounded-full bg-white/15" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute -bottom-10 -start-6 size-24 rounded-full bg-white/10" aria-hidden="true"></span>
+        <div class="relative z-1">
+          <p class="mb-4 text-sm leading-relaxed text-white/95">
+            บันทึกรายการซื้อ-ขาย หรือนำเข้าข้อมูลจากไฟล์ CSV ได้ทันที
+          </p>
+          <a
+            href="{{@root.root}}transactions.html"
+            class="btn w-full justify-center bg-default text-sm font-semibold text-primary hover:bg-default/95"
+          >
+            + บันทึกรายการซื้อ/ขาย
+          </a>
         </div>
-        <img src="{{@root.root}}images/illustration.png" alt="" width="77" height="91" class="absolute end-5 top-1/2 -translate-y-1/2" />
       </div>
     </div>
 
-    {{! credits }}
-    <div class="mt-16 ps-12.5 pe-6 text-xs leading-relaxed">
-      <p class="mb-0 font-bold text-muted/70">Sedap Restaurant Admin Dashboard</p>
-      <p class="mb-5 text-subtle">&copy; {{year}} All Rights Reserved</p>
-      <p class="mb-1 text-subtle">Designed by Peterdraw</p>
-      <p class="mb-0 flex items-center gap-1 text-subtle">
-        Made with {{> icons/heart size=14 class="fill-danger text-danger"}}<span class="sr-only">love</span> by
-        <a href="https://themewagon.com" target="_blank" rel="noopener" class="link link-hover text-subtle">ThemeWagon</a>
-      </p>
+    {{! footer }}
+    <div class="mt-auto pt-12 ps-12.5 pe-6 text-xs leading-relaxed">
+      <p class="mb-0 font-semibold text-muted/80">FundPort &bull; Firebase Portfolio</p>
+      <p class="mt-1 mb-0 text-subtle">&copy; {{year}} All Rights Reserved</p>
     </div>
   </div>
 </aside>

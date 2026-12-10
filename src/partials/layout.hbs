@@ -1,9 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
   <head>
     {{> head}}
   </head>
   <body class="bg-subtle">
+    <div id="auth-loading" class="fixed inset-0 z-50 flex items-center justify-center bg-subtle">
+      <div class="text-center">
+        <div class="mx-auto mb-3 size-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"></div>
+        <p class="text-sm text-subtle">กำลังตรวจสอบสิทธิ์...</p>
+      </div>
+    </div>
+
     <div class="lg:grid lg:grid-cols-[var(--sidebar-width)_1fr]">
       {{> sidebar}}
       <div class="min-w-0 px-4 pt-6 pb-10 sm:px-6 lg:ps-14 lg:pe-12.5 lg:pt-10.5">
@@ -13,6 +20,9 @@
         </main>
       </div>
     </div>
+
+    <div id="toast-container" class="fixed bottom-5 end-5 z-50 flex flex-col gap-2"></div>
+
     <script type="module" src="/src/js/main.js"></script>
     {{#if script}}<script type="module" src="/src/js/{{script}}.js"></script>{{/if}}
   </body>

@@ -1,35 +1,44 @@
 // importing Hummingbird also wires up every data-bs-* component on the page
 import '@hummingbirdui/hummingbird';
 
-/* ---------- Customer reviews ---------- */
-
-// prev / next buttons scroll the review row by one card
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-review-scroll]');
-  if (!button) return;
-  const row = document.querySelector('[data-review-row]');
-  const card = row?.firstElementChild;
-  if (!card) return;
-  const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap);
-  row.scrollBy({ left: step * Number(button.dataset.reviewScroll), behavior: 'smooth' });
-});
-
-/* ---------- Auth forms ---------- */
-
-// <button data-password-toggle="#inputId"> shows/hides the password; icons swap via [data-visible]
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-password-toggle]');
-  if (!button) return;
-  const input = document.querySelector(button.dataset.passwordToggle);
-  const visible = input.type === 'password';
-  input.type = visible ? 'text' : 'password';
-  button.toggleAttribute('data-visible', visible);
-  button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
-});
-
-/* ---------- Demo links ---------- */
-
 // placeholder links (href="#") shouldn't jump to the top of the page
 document.addEventListener('click', (event) => {
   if (event.target.closest('a[href="#"]')) event.preventDefault();
 });
+
+/* ---------- Theme switcher (Light / Dark) ---------- */
+
+const THEME_STORAGE_KEY = 'fp_theme';
+
+function syncThemeToggleUI() {
+  const isDark = document.documentElement.classList.contains('dark');
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.setAttribute('title', isDark ? 'สลับเป็นธีมสว่าง' : 'สลับเป็นธีมมืด');
+    const moonIcon = btn.querySelector('[data-theme-icon-dark]');
+    const sunIcon = btn.querySelector('[data-theme-icon-light]');
+    if (moonIcon) moonIcon.classList.toggle('hidden', isDark);
+    if (sunIcon) sunIcon.classList.toggle('hidden', !isDark);
+  });
+}
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.classList.toggle('dark', isDark);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+  } catch {
+    // ignore storage quota errors
+  }
+  syncThemeToggleUI();
+  window.dispatchEvent(new CustomEvent('fp:theme-changed', { detail: { theme: isDark ? 'dark' : 'light' } }));
+}
+
+document.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-theme-toggle]');
+  if (!btn) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  applyTheme(isDark ? 'light' : 'dark');
+});
+
+syncThemeToggleUI();

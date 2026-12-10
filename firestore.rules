@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // หมายเหตุ: กรุณาตรวจสอบและแก้ไขอีเมลด้านล่างให้ตรงกับบัญชี Google ที่ใช้เข้าสู่ระบบ
+    // (ควรตั้งค่าให้ตรงกับ VITE_ALLOWED_EMAIL ในไฟล์ .env ด้วย)
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'keroro5661@gmail.com';
+    }
+
+    match /funds/{fundId} {
+      allow read, write: if isOwner();
+    }
+
+    match /transactions/{txId} {
+      allow read, write: if isOwner();
+    }
+
+    // ปฏิเสธการเข้าถึง collection อื่นๆ ทั้งหมดโดยปริยาย
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

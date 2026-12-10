@@ -1,32 +1,43 @@
-{{#> auth-layout title="Sign In" panelTitle="Welcome back to your kitchen" panelText="Track orders, reviews and revenue for your restaurant from one simple dashboard."}}
-  <h1 class="mb-2 text-[2rem] leading-tight font-semibold text-muted">Sign In</h1>
-  <p class="mb-8 text-lg text-subtle">Hi, welcome back! Please enter your details.</p>
+{{#>
+  auth-layout
+  title="Sign In"
+  script="signin"
+  panelTitle="ติดตามพอร์ตกองทุนรวมของคุณในที่เดียว"
+  panelText="บันทึกการซื้อ-ขาย คำนวณต้นทุนเฉลี่ย แยกเงินต้นและเงินปันผลลงทุนต่อ พร้อมอัปเดตราคา NAV อัตโนมัติ"
+}}
+  <div class="mb-8">
+    <h1 class="mb-2 text-[2rem] leading-tight font-semibold text-muted">เข้าสู่ระบบ</h1>
+    <p class="mb-0 text-base text-subtle">เข้าสู่ระบบด้วยบัญชี Google เพื่อเข้าถึงพอร์ตกองทุนของคุณ</p>
+  </div>
 
-  <form action="{{root}}index.html" class="flex flex-col gap-5" novalidate>
-    <div class="form-field">
-      <label for="email" class="form-label text-muted">Email</label>
-      <input type="email" class="form-control" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
-    </div>
-    <div class="form-field">
-      <label for="password" class="form-label text-muted">Password</label>
-      {{> password-field id="password" placeholder="Enter your password" autocomplete="current-password"}}
-    </div>
+  <div
+    id="configWarning"
+    role="alert"
+    class="mb-5 hidden rounded-xl border border-warning/40 bg-warning-lighter px-4 py-3.5 text-sm leading-relaxed text-warning-darker"
+  ></div>
 
-    <div class="flex items-center justify-between gap-2">
-      <div class="form-check -ms-2.5">
-        <label for="remember" class="form-check-input-wrapper">
-          <input class="form-check-input" type="checkbox" id="remember" name="remember" />
-        </label>
-        <label for="remember" class="form-check-label text-muted">Remember me</label>
-      </div>
-      <a href="#" class="link link-primary link-hover font-medium">Forgot password?</a>
-    </div>
+  <div
+    id="authError"
+    role="alert"
+    class="mb-5 hidden rounded-xl border border-danger/30 bg-danger-lighter px-4 py-3.5 text-sm leading-relaxed text-danger-darker"
+  ></div>
 
-    <button type="submit" class="btn btn-primary mt-2 w-full">Sign In</button>
-  </form>
+  <button
+    type="button"
+    id="googleSignInBtn"
+    class="btn flex w-full items-center justify-center gap-3 border border-default bg-default text-base font-semibold text-default shadow-xs transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    <svg id="googleSignInIcon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+      <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z" />
+      <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z" />
+      <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+    </svg>
+    <span id="googleSignInSpinner" class="fp-spinner hidden text-primary" aria-hidden="true"></span>
+    <span id="googleSignInLabel">เข้าสู่ระบบด้วย Google</span>
+  </button>
 
-  <p class="mt-8 mb-0 text-center text-muted">
-    Don't have an account?
-    <a href="{{root}}signup.html" class="link link-primary link-hover font-semibold">Sign Up</a>
+  <p class="mt-6 mb-0 text-center text-xs leading-relaxed text-subtle">
+    ข้อมูลพอร์ตจัดเก็บอย่างปลอดภัยบน Firebase ส่วนตัวของคุณ
   </p>
 {{/auth-layout}}

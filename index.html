@@ -1,189 +1,282 @@
 {{#> layout page="dashboard" title="Dashboard" script="dashboard"}}
-  {{! header }}
-  <div class="mt-6 mb-8.5 flex flex-col sm:flex-row items-start justify-between gap-5 md:mt-8 md:gap-6">
+  {{! Header }}
+  <div class="mt-6 mb-8 flex flex-col items-start justify-between gap-5 md:mt-8 xl:flex-row xl:items-center xl:gap-6">
     <div>
-      <h2 class="mb-2 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">Dashboard</h2>
-      <p class="mb-0 text-base text-subtle sm:text-lg">Hi, {{site.user.name}}. Welcome back to {{site.name}} Admin!</p>
+      <div class="mb-1.5 flex flex-wrap items-center gap-3">
+        <h2 class="mb-0 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">ภาพรวมพอร์ตกองทุน</h2>
+        <button
+          type="button"
+          id="togglePrivacyBtn"
+          class="inline-flex h-9 items-center gap-2 rounded-xl border border-default bg-default px-3.5 text-sm font-medium text-muted shadow-(--shadow-card) transition-colors hover:bg-muted/60"
+          aria-pressed="false"
+          title="ซ่อน/แสดงจำนวนเงิน"
+        >
+          {{! Eye icon (shown when amounts are visible) }}
+          <svg
+            id="privacyIconHide"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+            <path d="m2 2 20 20" />
+          </svg>
+          {{! Eye open icon (shown when amounts are hidden) }}
+          <svg
+            id="privacyIconShow"
+            class="hidden"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span id="togglePrivacyLabel">ซ่อนจำนวนเงิน</span>
+        </button>
+      </div>
+      <p class="mb-0 text-sm text-subtle sm:text-base">
+        อัปเดตราคา NAV ล่าสุด: <span id="lastNavUpdate" class="font-medium text-muted">—</span>
+      </p>
     </div>
 
-    <div class="dropdown w-full sm:w-auto">
+    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+      {{! Platform filter dropdown }}
+      <div class="relative w-full sm:w-52">
+        <label for="platformFilter" class="sr-only">กรองตามแพลตฟอร์ม</label>
+        <select
+          id="platformFilter"
+          class="form-select h-12 w-full rounded-[14px] border border-default bg-default ps-4 pe-10 text-base font-medium text-muted shadow-(--shadow-card) focus:border-primary focus:outline-none"
+          aria-label="กรองตามแพลตฟอร์ม"
+        >
+          <option value="ALL">ทุกแพลตฟอร์ม</option>
+        </select>
+      </div>
+
+      {{! Sync NAV button }}
       <button
         type="button"
-        class="flex w-full items-center gap-4 rounded-[14px] bg-default py-4 ps-5 pe-5 text-start shadow-(--shadow-card) sm:w-73 sm:ps-6.5"
-        data-bs-toggle="dropdown"
-        aria-expanded="false"
+        id="syncNavBtn"
+        class="btn btn-primary shrink-0 justify-center text-base shadow-(--shadow-card)"
       >
-        <span class="flex size-12 shrink-0 items-center justify-center rounded-[15px] bg-info-lighter text-info">
-          {{> icons/calendar-days size=26 class="stroke-[1.5]"}}
-        </span>
-        <span class="grow leading-tight">
-          <span class="block text-lg text-muted">Filter Periode</span>
-          <span class="mt-1 block text-xs whitespace-nowrap text-muted" data-period>17 April 2020 - 21 May 2020</span>
-        </span>
-        {{> icons/chevron-down size=26 class="stroke-[1.25] text-subtle"}}
+        <svg
+          id="syncNavIcon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0"
+          aria-hidden="true"
+        >
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+        <span id="syncNavBtnText">อัปเดตราคา NAV</span>
       </button>
-      <div class="dropdown-menu dropdown-menu-end w-full sm:w-73">
-        <button type="button" class="dropdown-item" data-period-option>Last 7 days</button>
-        <button type="button" class="dropdown-item" data-period-option>Last 30 days</button>
-        <button type="button" class="dropdown-item active" data-period-option>17 April 2020 - 21 May 2020</button>
-      </div>
     </div>
   </div>
 
-  {{! stat cards }}
+  {{! 4 Stat Cards }}
   <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 3xl:gap-8.5">
-    {{#each site.stats}}
-      <div class="card">
-        {{! content is a max-content block centered in the card (matches the design's ~70px inset at 1920) }}
-        <div class="card-body flex min-h-43 items-center justify-center">
-          <div class="flex w-max items-center gap-6.5 xl:flex-col xl:gap-4 xl:text-center 3xl:flex-row 3xl:gap-6.5 3xl:text-start">
-          <span class="flex size-21 shrink-0 items-center justify-center rounded-full bg-primary-lighter">
-            <img src="{{@root.root}}{{image}}" alt="" width="45" height="45" class="w-11.5" />
-          </span>
+    {{! 1) มูลค่าพอร์ตปัจจุบัน }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          {{> icons/wallet size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">มูลค่าพอร์ตปัจจุบัน</p>
+          <p id="statMarketValue" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p id="statFundCount" class="mb-0 text-xs font-medium text-subtle">0 กองทุน</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 2) เงินต้นจริง }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-info-lighter text-info">
+          {{> icons/chart-column size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">เงินต้นจริง</p>
+          <p id="statPrincipal" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p id="statPrincipalRatio" class="mb-0 text-xs font-medium text-subtle">0.00% ของเงินลงทุนรวม</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 3) เงินลงทุนรวม }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-warning-lighter text-warning-dark">
+          {{> icons/star size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">เงินลงทุนรวม</p>
+          <p id="statTotalInvested" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p class="mb-0 text-xs font-medium text-subtle">
+            ปันผลลงทุนต่อ: <span id="statDividendReinvest" class="text-muted">฿0.00</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {{! 4) กำไร/ขาดทุนสุทธิ }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span id="statNetPLIcon" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">กำไร/ขาดทุนสุทธิ</p>
+          <p id="statNetPL" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p class="mb-0 flex items-center gap-1.5 text-xs font-semibold">
+            <span id="statNetPLPercent" class="inline-flex items-center rounded-full bg-primary-lighter px-2 py-0.5 text-primary">0.00%</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{! Charts Row }}
+  <div class="mt-8 grid gap-6 xl:grid-cols-2 3xl:gap-8.5">
+    {{! Portfolio Allocation Donut Chart }}
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="mb-0 text-[2.375rem] leading-none font-bold text-muted sm:text-[2.875rem]">{{value}}</p>
-            <p class="mt-2.5 mb-2.5 text-base whitespace-nowrap text-muted sm:text-lg">{{label}}</p>
-            <p class="mb-0 flex items-center gap-2 text-xs whitespace-nowrap text-subtle xl:justify-center 3xl:justify-start">
-              {{#if up}}
-                <span class="flex size-4 items-center justify-center rounded-full bg-primary-lighter text-primary">{{> icons/arrow-up size=10 class="stroke-3"}}</span>
-              {{else}}
-                <span class="flex size-4 items-center justify-center rounded-full bg-danger-lighter text-danger">{{> icons/arrow-down size=10 class="stroke-3"}}</span>
-              {{/if}}
-              {{change}} (30 days)
-            </p>
-          </div>
+            <h3 class="card-title mb-1">สัดส่วนกองทุน</h3>
+            <p class="card-subtitle mb-0 text-sm">Portfolio Allocation ตามมูลค่าตลาดปัจจุบัน</p>
           </div>
         </div>
-      </div>
-    {{/each}}
-  </div>
-
-  {{! pies + chart order }}
-  <div class="mt-10 grid gap-10 2xl:grid-cols-2">
-    <div class="card">
-      <div class="card-body">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <h3 class="card-title mb-0">Pie Chart</h3>
-          <div class="flex items-center gap-5">
-            <div class="form-check">
-              <label for="pieChart" class="form-check-input-wrapper p-1.5">
-                <input class="form-check-input" type="checkbox" id="pieChart" data-pie-toggle="chart" />
-              </label>
-              <label for="pieChart" class="form-check-label ms-1.5 text-base text-muted sm:text-lg">Chart</label>
-            </div>
-            <div class="form-check">
-              <label for="pieValue" class="form-check-input-wrapper p-1.5">
-                <input class="form-check-input form-check-danger" type="checkbox" id="pieValue" data-pie-toggle="value" checked />
-              </label>
-              <label for="pieValue" class="form-check-label ms-1.5 text-base text-muted sm:text-lg">Show Value</label>
-            </div>
-            {{> card-menu}}
-          </div>
-        </div>
-        <div class="mt-7 grid grid-cols-3 gap-4">
-          {{#each site.pies}}
-            <div class="text-center">
-              <div class="relative mx-auto aspect-square w-full max-w-40">
-                <div id="{{id}}" class="size-full" data-pie data-value="{{value}}" data-color="{{color}}" role="img" aria-label="{{label}}: {{value}}%"></div>
-                <span class="pointer-events-none absolute inset-[24%] flex items-center justify-center rounded-full bg-default text-sm font-semibold text-default shadow-[0_6px_14px_rgb(0_0_0/0.12)] sm:text-xl" data-pie-label>{{value}}%</span>
-              </div>
-              <p class="mt-3 mb-0 text-sm leading-snug font-medium text-default sm:mt-4 sm:text-lg">{{label}}</p>
-            </div>
-          {{/each}}
+        <div id="allocationChart" class="mt-4 h-80 w-full" role="img" aria-label="สัดส่วนกองทุน"></div>
+        <div id="allocationEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+          <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
+            {{> icons/wallet size=26 class="stroke-[1.5]"}}
+          </span>
+          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีข้อมูลสัดส่วนกองทุน</p>
+          <p class="mb-0 text-sm">เพิ่มกองทุนและบันทึกรายการซื้อเพื่อดูสัดส่วนพอร์ต</p>
         </div>
       </div>
     </div>
 
+    {{! Monthly Investment Bar+Line Chart }}
     <div class="card">
       <div class="card-body flex flex-col">
-        <div class="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
-          <div class="min-w-0">
-            <h3 class="card-title mb-2">Chart Order</h3>
-            <p class="card-subtitle mb-0 text-base">Orders received this week, Oct 18 – 24</p>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="card-title mb-1">ยอดเงินลงทุนรายเดือน</h3>
+            <p class="card-subtitle mb-0 text-sm">เงินลงทุนสุทธิรายเดือนและยอดลงทุนสะสม (Monthly Investment)</p>
           </div>
-          <button type="button" class="btn btn-outline-info shrink-0 bg-default">{{> icons/download size=22 class="stroke-[1.75]"}}Save Report</button>
         </div>
-        <div id="orderChart" class="mt-4 min-h-44 grow" role="img" aria-label="Orders by day of the week"></div>
+        <div id="monthlyChart" class="mt-4 h-80 w-full" role="img" aria-label="ยอดเงินลงทุนรายเดือน"></div>
+        <div id="monthlyEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+          <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
+            {{> icons/chart-column size=26 class="stroke-[1.5]"}}
+          </span>
+          <p class="mb-1 text-base font-medium text-muted">ยังไม่มีประวัติการลงทุนรายเดือน</p>
+          <p class="mb-0 text-sm">บันทึกรายการซื้อ/ขายเพื่อติดตามกระแสเงินลงทุนรายเดือน</p>
+        </div>
       </div>
     </div>
   </div>
 
-  {{! total revenue + customer map }}
-  <div class="mt-10 grid gap-10 2xl:grid-cols-[1fr_28.4375rem]">
-    <div class="card">
-      <div class="card-body flex flex-col">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <h3 class="card-title mb-0">Total Revenue</h3>
-          <ul class="mb-0 flex list-none gap-6 ps-0 text-subtle">
-            <li class="flex items-center gap-2.5"><span class="size-4 rounded-full bg-info"></span>2020</li>
-            <li class="flex items-center gap-2.5"><span class="size-4 rounded-full bg-danger"></span>2021</li>
-          </ul>
+  {{! Holdings Summary Table Card }}
+  <div class="card mt-8">
+    <div class="card-body">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="card-title mb-1">สรุปการถือครองกองทุน</h3>
+          <p class="card-subtitle mb-0 text-sm">คลิกที่ชื่อกองทุนเพื่อดูประวัติการซื้อ/ขายทั้งหมดของกองทุนนั้น</p>
         </div>
-        <div id="revenueChart" class="mt-6 min-h-80 grow" role="img" aria-label="Revenue by month, 2020 and 2021"></div>
+        <div class="flex items-center gap-3">
+          <a href="{{@root.root}}funds.html" class="btn btn-subtle-info btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            จัดการกองทุน
+          </a>
+          <a href="{{@root.root}}transactions.html" class="btn btn-subtle-primary btn-sm rounded-[10px] px-4 py-2 text-sm font-medium">
+            + บันทึกรายการ
+          </a>
+        </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-body flex flex-col">
-        <div class="flex items-center justify-between gap-4">
-          <h3 class="card-title mb-0 whitespace-nowrap">Customer Map</h3>
-          <div class="dropdown">
-            <button type="button" class="btn btn-outline-neutral font-normal" data-bs-toggle="dropdown" aria-expanded="false" data-map-label>
-              Weekly <span class="h-0 w-0 border-x-[6px] border-t-[7px] border-x-transparent border-t-danger"></span>
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <button type="button" class="dropdown-item active" data-map-option="weekly">Weekly</button>
-              <button type="button" class="dropdown-item" data-map-option="monthly">Monthly</button>
-            </div>
-          </div>
+      {{! Table Wrapper }}
+      <div id="holdingsTableWrap" class="overflow-x-auto">
+        <table class="w-full min-w-[960px] border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-default bg-subtle/60 text-xs font-semibold tracking-wide text-subtle uppercase">
+              <th class="rounded-s-lg px-4 py-3.5 text-start">กองทุน (Ticker)</th>
+              <th class="px-4 py-3.5 text-start">แพลตฟอร์ม</th>
+              <th class="px-4 py-3.5 text-end">จำนวนหน่วย</th>
+              <th class="px-4 py-3.5 text-end">ราคาเฉลี่ย (Avg Cost)</th>
+              <th class="px-4 py-3.5 text-end">NAV ล่าสุด</th>
+              <th class="px-4 py-3.5 text-end">เงินต้นจริง</th>
+              <th class="px-4 py-3.5 text-end">ปันผลลงทุนต่อ</th>
+              <th class="px-4 py-3.5 text-end">มูลค่าปัจจุบัน</th>
+              <th class="px-4 py-3.5 text-end">กำไร/ขาดทุน</th>
+              <th class="rounded-e-lg px-4 py-3.5 text-end">สัดส่วน %</th>
+            </tr>
+          </thead>
+          <tbody id="holdingsTableBody" class="divide-y divide-subtle text-default"></tbody>
+          <tfoot id="holdingsTableFoot" class="border-t-2 border-default bg-subtle/40 font-semibold text-muted"></tfoot>
+        </table>
+      </div>
+
+      {{! Empty State }}
+      <div id="holdingsEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
+        <span class="mb-4 flex size-16 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          {{> icons/wallet size=30 class="stroke-[1.5]"}}
+        </span>
+        <h4 class="mb-1.5 text-lg font-semibold text-muted">ยังไม่มีข้อมูลกองทุนในพอร์ต</h4>
+        <p class="mb-6 max-w-md text-sm text-subtle">
+          เริ่มต้นสร้างพอร์ตกองทุนของคุณโดยเพิ่มรายชื่อกองทุน จากนั้นบันทึกรายการซื้อ/ขายหรือนำเข้าจากไฟล์ CSV
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="{{@root.root}}funds.html" class="btn btn-outline-info text-base">
+            เพิ่มรายชื่อกองทุน
+          </a>
+          <a href="{{@root.root}}transactions.html" class="btn btn-primary text-base">
+            + บันทึกรายการซื้อ/ขาย
+          </a>
         </div>
-        <div id="mapChart" class="mt-8 min-h-72 grow" role="img" aria-label="Customers per day"></div>
       </div>
     </div>
   </div>
-
-  {{! customer reviews }}
-  <section class="mt-12">
-    <div class="flex items-end justify-between gap-4">
-      <div>
-        <h2 class="mb-2.5 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2.125rem]">Customer Review</h2>
-        <p class="mb-0 text-base text-subtle sm:text-lg">What your guests are saying about their meals</p>
-      </div>
-      <div class="flex gap-4">
-        <button type="button" class="btn btn-square bg-default text-primary shadow-(--shadow-card) hover:bg-primary-lighter" data-review-scroll="-1" aria-label="Previous reviews">
-          {{> icons/chevron-left size=24 class="stroke-[1.75]"}}
-        </button>
-        <button type="button" class="btn btn-square bg-default text-primary shadow-(--shadow-card) hover:bg-primary-lighter" data-review-scroll="1" aria-label="Next reviews">
-          {{> icons/chevron-right size=24 class="stroke-[1.75]"}}
-        </button>
-      </div>
-    </div>
-
-    {{! the row bleeds past the right edge like the design; scroll-snap keeps cards aligned }}
-    <div class="-me-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pe-4 pb-8 [scrollbar-width:none] sm:-me-6 sm:mt-11 sm:gap-[7.8rem] sm:pe-24 lg:-me-12.5" data-review-row>
-      {{#each site.reviews}}
-        <article class="relative w-[calc(100vw-3rem)] max-w-[28.5rem] shrink-0 snap-start sm:w-[28.5rem]">
-          <div class="card h-full">
-            <div class="card-body sm:pe-52">
-              <div class="flex items-center gap-4 pe-24 sm:pe-0">
-                <img src="{{@root.root}}{{avatar}}" alt="" width="56" height="56" class="size-12 rounded-full object-cover sm:size-14" />
-                <div>
-                  <p class="mb-1 text-lg leading-tight text-muted sm:text-[1.375rem]">{{name}}</p>
-                  <p class="mb-0 text-sm text-subtle sm:text-base">{{time}}</p>
-                </div>
-              </div>
-              <p class="mt-6 mb-0 text-[0.9375rem] leading-[1.6] text-default">{{text}}</p>
-              <div class="mt-5 flex items-center gap-1.5">
-                {{#each stars}}
-                  {{#if this}}{{> icons/star size=18 class="fill-warning text-warning"}}{{else}}{{> icons/star size=18 class="fill-current text-subtle"}}{{/if}}
-                {{/each}}
-                <span class="ms-3 text-base text-default sm:text-lg">{{rating}}</span>
-              </div>
-            </div>
-          </div>
-          <img src="{{@root.root}}{{image}}" alt="" width="257" height="257" class="pointer-events-none absolute end-5 top-5 size-22 rounded-full object-cover drop-shadow-[0_10px_16px_rgb(0_0_0/0.18)] sm:end-0 sm:top-1/2 sm:size-[13.875rem] sm:translate-x-[4.2rem] sm:-translate-y-1/2 sm:drop-shadow-[0_18px_24px_rgb(0_0_0/0.18)]" />
-        </article>
-      {{/each}}
-    </div>
-  </section>
 {{/layout}}
