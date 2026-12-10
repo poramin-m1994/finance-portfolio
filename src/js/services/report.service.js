@@ -1185,3 +1185,131 @@ export function exportUsTransactionsReport(
     ],
   });
 }
+
+export function exportAnnualGrowthReport(
+  format = 'csv',
+  { growthData = null } = {},
+) {
+  const rows = Array.isArray(growthData?.rows) ? growthData.rows : [];
+  const summary = growthData?.summary || {};
+  const filename = `fundport-annual-growth-${getTodayIsoDate()}.csv`;
+
+  if (format === 'csv') {
+    const headers = [
+      'ปี (ค.ศ.)',
+      'กองทุนรวม (THB)',
+      'หุ้นสหรัฐฯ (THB)',
+      'สินทรัพย์อื่นๆ (THB)',
+      'มูลค่ารวม (THB)',
+      'เปลี่ยนแปลงจากปีก่อน (THB)',
+      'โตขึ้นจากปีก่อน (%)',
+      'หมายเหตุ',
+    ];
+    const csvRows = rows.map((r) => [
+      String(r.year ?? ''),
+      roundForCsv(r.fundsValueThb, 2),
+      roundForCsv(r.usStocksValueThb, 2),
+      roundForCsv(r.otherValueThb, 2),
+      roundForCsv(r.totalValueThb, 2),
+      roundForCsv(r.growthAmountThb, 2),
+      roundForCsv(r.growthPercent, 2),
+      r.note || '',
+    ]);
+    return downloadCsv(filename, headers, csvRows);
+  }
+
+  const yearRange =
+    summary.firstYear && summary.latestYear
+      ? summary.firstYear === summary.latestYear
+        ? `${summary.firstYear}`
+        : `${summary.firstYear} – ${summary.latestYear}`
+      : '-';
+
+  const cagrDisplay =
+    summary.cagrPercent !== null && summary.cagrPercent !== undefined
+      ? formatPercent(summary.cagrPercent, true)
+      : '-';
+
+  const yoyDisplay = summary.latestIsBaseYear
+    ? 'ปีฐาน (100.00%)'
+    : formatPercent(summary.latestGrowthPercent || 0, true);
+
+  return openPrintReport({
+    title: 'รายงานการเติบโตของสินทรัพย์รายปี',
+    subtitle: 'สรุปมูลค่าพอร์ตรวมรายปี อัตราการเติบโตเทียบปีก่อนหน้า (YoY) และอัตราเติบโตเฉลี่ยต่อปี (CAGR)',
+    metadata: [
+      { label: 'ช่วงปีที่บันทึก', value: yearRange },
+      { label: 'จำนวนปีที่บันทึก', value: `${summary.yearCount || 0} ปี` },
+    ],
+    kpis: [
+      {
+        label: 'มูลค่าพอร์ตปีล่าสุด',
+        value: formatTHB(summary.latestValueThb || 0),
+        subtext: summary.latestYear ? `ปี ${summary.latestYear}` : '-',
+      },
+      {
+        label: 'เติบโตจากปีก่อน (YoY)',
+        value: yoyDisplay,
+        subtext: summary.latestIsBaseYear
+          ? 'ปีเริ่มต้นการบันทึก'
+          : formatSignedTHB(summary.latestGrowthAmountThb || 0),
+        tone: summary.latestIsBaseYear
+          ? 'neutral'
+          : getTone(summary.latestGrowthPercent),
+      },
+      {
+        label: 'อัตราเติบโตเฉลี่ยต่อปี (CAGR)',
+        value: cagrDisplay,
+        subtext:
+          summary.yearCount > 1
+            ? `สะสม ${formatSignedTHB(summary.totalGrowthAmountThb || 0)} (${formatPercent(summary.totalGrowthPercent || 0, true)})`
+            : 'ต้องมีข้อมูลอย่างน้อย 2 ปี',
+        tone:
+          summary.cagrPercent !== null && summary.cagrPercent !== undefined
+            ? getTone(summary.cagrPercent)
+            : 'neutral',
+      },
+      {
+        label: 'จำนวนปีที่บันทึก',
+        value: `${summary.yearCount || 0} ปี`,
+        subtext: yearRange,
+      },
+    ],
+    sections: [
+      {
+        title: 'ตารางการเติบโตของสินทรัพย์รายปี',
+        columns: [
+          { label: 'ปี (ค.ศ.)', align: 'center' },
+          { label: 'กองทุนรวม (THB)', align: 'right' },
+          { label: 'หุ้นสหรัฐฯ (THB)', align: 'right' },
+          { label: 'อื่นๆ (THB)', align: 'right' },
+          { label: 'มูลค่ารวม (THB)', align: 'right' },
+          { label: 'เปลี่ยนแปลงจากปีก่อน', align: 'right' },
+          { label: 'โตขึ้นจากปีก่อน (%)', align: 'right' },
+          { label: 'หมายเหตุ' },
+        ],
+        rows: rows.map((r) => [
+          { text: String(r.year ?? ''), bold: true, align: 'center' },
+          formatTHB(r.fundsValueThb || 0),
+          formatTHB(r.usStocksValueThb || 0),
+          formatTHB(r.otherValueThb || 0),
+          { text: formatTHB(r.totalValueThb || 0), bold: true },
+          r.isBaseYear
+            ? '-'
+            : {
+                text: formatSignedTHB(r.growthAmountThb || 0),
+                tone: getTone(r.growthAmountThb),
+              },
+          r.isBaseYear
+            ? 'ปีฐาน (100.00%)'
+            : {
+                text: formatPercent(r.growthPercent || 0, true),
+                tone: getTone(r.growthPercent),
+              },
+          r.note || '-',
+        ]),
+        emptyText: 'ยังไม่มีข้อมูลการเติบโตของสินทรัพย์รายปี',
+      },
+    ],
+  });
+}

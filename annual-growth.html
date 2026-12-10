@@ -1,0 +1,395 @@
+{{#> layout page="annual-growth" title="การเติบโตรายปี" script="annual-growth"}}
+  {{! Header }}
+  <div class="mt-6 mb-8 flex flex-col items-start justify-between gap-5 md:mt-8 xl:flex-row xl:items-center xl:gap-6">
+    <div>
+      <div class="mb-1.5 flex flex-wrap items-center gap-3">
+        <h2 class="mb-0 text-[1.75rem] leading-tight font-semibold text-muted sm:text-[2rem]">การเติบโตของสินทรัพย์รายปี</h2>
+        <button
+          type="button"
+          id="togglePrivacyBtn"
+          class="inline-flex h-9 items-center gap-2 rounded-xl border border-default bg-default px-3.5 text-sm font-medium text-muted shadow-(--shadow-card) transition-colors hover:bg-muted/60"
+          aria-pressed="false"
+          title="ซ่อน/แสดงจำนวนเงิน"
+        >
+          <svg
+            id="privacyIconHide"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+            <path d="m2 2 20 20" />
+          </svg>
+          <svg
+            id="privacyIconShow"
+            class="hidden"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span id="togglePrivacyLabel">ซ่อนจำนวนเงิน</span>
+        </button>
+      </div>
+      <p id="annualHeaderSubtitle" class="mb-0 text-sm text-subtle sm:text-base">
+        บันทึกมูลค่าพอร์ตรวมปลายปีเพื่อติดตามการเติบโตแบบ YoY และ CAGR ในหน่วยบาท (THB)
+      </p>
+    </div>
+
+    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+      {{! Export Report dropdown }}
+      <div class="dropdown">
+        <button
+          type="button"
+          class="btn btn-outline-info h-12 w-full justify-center bg-default text-base shadow-(--shadow-card) sm:w-auto"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          {{> icons/download size=18 class="shrink-0 stroke-[1.75]"}}
+          <span>ออกรายงาน</span>
+          {{> icons/chevron-down size=16 class="shrink-0 stroke-[2]"}}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end min-w-56 p-1.5">
+          <button
+            type="button"
+            id="exportAnnualCsvBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium text-default"
+          >
+            {{> icons/file size=16 class="shrink-0 text-primary stroke-[1.75]"}}
+            <span>ดาวน์โหลด CSV (.csv)</span>
+          </button>
+          <button
+            type="button"
+            id="exportAnnualPdfBtn"
+            class="dropdown-item flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium text-default"
+          >
+            {{> icons/download size=16 class="shrink-0 text-info stroke-[1.75]"}}
+            <span>พิมพ์ / บันทึกเป็น PDF</span>
+          </button>
+        </div>
+      </div>
+
+      {{! Add Annual Snapshot button }}
+      <button
+        type="button"
+        id="openAddSnapshotBtn"
+        class="btn btn-primary shrink-0 justify-center text-base shadow-(--shadow-card)"
+      >
+        {{> icons/plus size=20 class="shrink-0 stroke-[2]"}}
+        <span>บันทึกข้อมูลรายปี</span>
+      </button>
+    </div>
+  </div>
+
+  {{! 4 KPI Cards }}
+  <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 3xl:gap-8.5">
+    {{! 1) มูลค่าพอร์ตปีล่าสุด }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          {{> icons/wallet size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">มูลค่าพอร์ตปีล่าสุด</p>
+          <p id="statLatestValue" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">฿0.00</p>
+          <p id="statLatestYearLabel" class="mb-0 text-xs font-medium text-subtle">ยังไม่มีข้อมูล</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 2) เติบโตจากปีก่อน (YoY) }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span id="statLatestYoYIcon" class="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">เติบโตจากปีก่อน (YoY)</p>
+          <p id="statLatestYoYPct" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">0.00%</p>
+          <p id="statLatestYoYAmount" class="mb-0 truncate text-xs font-medium text-subtle">—</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 3) อัตราเติบโตเฉลี่ยต่อปี (CAGR) }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-info-lighter text-info">
+          {{> icons/chart-column size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">อัตราเติบโตเฉลี่ย (CAGR)</p>
+          <p id="statCagrPercent" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">—</p>
+          <p id="statTotalGrowthLabel" class="mb-0 truncate text-xs font-medium text-subtle">ต้องมีอย่างน้อย 2 ปี</p>
+        </div>
+      </div>
+    </div>
+
+    {{! 4) จำนวนปีที่บันทึก }}
+    <div class="card">
+      <div class="card-body flex items-center gap-5">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-warning-lighter text-warning-dark">
+          {{> icons/calendar-days size=28 class="stroke-[1.75]"}}
+        </span>
+        <div class="min-w-0">
+          <p class="mb-1 text-sm font-medium text-subtle">จำนวนปีที่บันทึก</p>
+          <p id="statYearCount" class="mb-1 truncate text-2xl leading-tight font-bold text-muted sm:text-[1.625rem]">0 ปี</p>
+          <p id="statYearRange" class="mb-0 truncate text-xs font-medium text-subtle">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{! Combo Chart Card }}
+  <div class="card mt-8">
+    <div class="card-body flex flex-col">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 class="card-title mb-1">แนวโน้มมูลค่าพอร์ตและอัตราการเติบโตรายปี</h3>
+          <p class="card-subtitle mb-0 text-sm">มูลค่าพอร์ตรวมรายปี (THB) เปรียบเทียบกับอัตราเติบโตจากปีก่อน (YoY %)</p>
+        </div>
+      </div>
+      <div id="annualGrowthChart" class="mt-4 h-88 w-full" role="img" aria-label="กราฟการเติบโตของสินทรัพย์รายปี"></div>
+      <div id="annualGrowthChartEmpty" class="mt-4 hidden h-80 flex-col items-center justify-center text-center text-subtle">
+        <span class="mb-3 flex size-14 items-center justify-center rounded-full bg-subtle text-subtle">
+          {{> icons/chart-column size=26 class="stroke-[1.5]"}}
+        </span>
+        <p class="mb-1 text-base font-medium text-muted">ยังไม่มีข้อมูลกราฟการเติบโตรายปี</p>
+        <p class="mb-0 text-sm">กดปุ่ม "+ บันทึกข้อมูลรายปี" เพื่อบันทึกมูลค่าพอร์ตของแต่ละปี</p>
+      </div>
+    </div>
+  </div>
+
+  {{! Annual Growth Table Card }}
+  <div class="card mt-8">
+    <div class="card-body">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 class="card-title mb-1">ตารางบันทึกมูลค่าสินทรัพย์รายปี</h3>
+          <p class="card-subtitle mb-0 text-sm">สรุปมูลค่าพอร์ตแยกตามประเภทสินทรัพย์และการเปลี่ยนแปลงเทียบกับปีก่อนหน้า</p>
+        </div>
+      </div>
+
+      <div id="annualTableWrap" class="overflow-x-auto">
+        <table class="w-full min-w-[960px] border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-default bg-subtle/60 text-xs font-semibold tracking-wide text-subtle uppercase">
+              <th class="rounded-s-lg px-4 py-3.5 text-center">ปี</th>
+              <th class="px-4 py-3.5 text-end">กองทุนรวม (THB)</th>
+              <th class="px-4 py-3.5 text-end">หุ้นสหรัฐฯ (THB)</th>
+              <th class="px-4 py-3.5 text-end">อื่นๆ (THB)</th>
+              <th class="px-4 py-3.5 text-end">มูลค่ารวม (THB)</th>
+              <th class="px-4 py-3.5 text-end">เปลี่ยนแปลงจากปีก่อน</th>
+              <th class="px-4 py-3.5 text-end">โตขึ้นจากปีก่อน (%)</th>
+              <th class="px-4 py-3.5 text-start">หมายเหตุ</th>
+              <th class="rounded-e-lg px-4 py-3.5 text-end">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="annualTableBody" class="divide-y divide-subtle text-default"></tbody>
+        </table>
+      </div>
+
+      {{! Empty State }}
+      <div id="annualTableEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
+        <span class="mb-4 flex size-16 items-center justify-center rounded-full bg-primary-lighter text-primary">
+          {{> icons/calendar-days size=30 class="stroke-[1.5]"}}
+        </span>
+        <h4 class="mb-1.5 text-lg font-semibold text-muted">ยังไม่มีข้อมูลรายปีที่บันทึกไว้</h4>
+        <p class="mb-6 max-w-md text-sm text-subtle">
+          เริ่มต้นบันทึกมูลค่าพอร์ตย้อนหลัง (เช่น 2023–2025) หรือกวาดยอดพอร์ตปัจจุบันของปีนี้เพื่อดูอัตราการเติบโตแบบ YoY และ CAGR
+        </p>
+        <button type="button" id="openAddSnapshotEmptyBtn" class="btn btn-primary text-base">
+          + บันทึกข้อมูลรายปีแรก
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {{! Add / Edit Annual Snapshot Modal }}
+  <div id="snapshotModal" class="fp-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="snapshotModalTitle">
+    <div class="fp-modal-dialog">
+      <div class="flex items-center justify-between border-b border-default px-6 py-4">
+        <h3 id="snapshotModalTitle" class="mb-0 text-xl font-bold text-muted">บันทึกข้อมูลรายปี</h3>
+        <button type="button" id="closeSnapshotModalBtn" class="btn btn-icon text-subtle hover:text-muted" aria-label="ปิดหน้าต่าง">
+          {{> icons/x size=20}}
+        </button>
+      </div>
+
+      <form id="snapshotForm" class="p-6" novalidate>
+        <input type="hidden" id="snapshotId" value="" />
+
+        {{! Live Portfolio Sweep Bar }}
+        <div class="mb-5 rounded-xl border border-info/30 bg-info-lighter/60 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="liveSweepBanner" class="min-w-0 flex-1 text-xs leading-relaxed text-muted">
+              <span id="liveSweepText">สามารถดึงยอดมูลค่าพอร์ตกองทุนและหุ้นสหรัฐฯ ปัจจุบันมาตั้งต้นได้ทันที</span>
+            </div>
+            <button
+              type="button"
+              id="sweepLiveBtn"
+              class="btn btn-sm btn-subtle-info shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold"
+            >
+              <svg
+                id="sweepLiveIcon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="shrink-0"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span id="sweepLiveBtnText">ดึงยอดพอร์ตปัจจุบัน</span>
+            </button>
+          </div>
+        </div>
+
+        {{! Inline Error Box }}
+        <div id="snapshotFormError" class="mb-4 hidden rounded-xl border border-danger/30 bg-danger-lighter px-4 py-3 text-sm font-medium text-danger"></div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="snapshotYear" class="mb-1.5 block text-sm font-semibold text-muted">
+              ปี (ค.ศ.) <span class="text-danger">*</span>
+            </label>
+            <input
+              type="number"
+              id="snapshotYear"
+              min="2000"
+              max="2100"
+              step="1"
+              required
+              placeholder="เช่น 2026"
+              class="form-control w-full tabular-nums"
+            />
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label for="snapshotFundsValue" class="mb-1.5 block text-sm font-medium text-muted">
+                กองทุนรวม (THB)
+              </label>
+              <input
+                type="number"
+                id="snapshotFundsValue"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="form-control w-full tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label for="snapshotUsStocksValue" class="mb-1.5 block text-sm font-medium text-muted">
+                หุ้นสหรัฐฯ (THB)
+              </label>
+              <input
+                type="number"
+                id="snapshotUsStocksValue"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="form-control w-full tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label for="snapshotOtherValue" class="mb-1.5 block text-sm font-medium text-muted">
+                สินทรัพย์อื่นๆ (THB)
+              </label>
+              <input
+                type="number"
+                id="snapshotOtherValue"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                class="form-control w-full tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="snapshotTotalValue" class="mb-1.5 block text-sm font-semibold text-muted">
+              มูลค่ารวมทั้งหมด (THB) <span class="text-danger">*</span>
+            </label>
+            <input
+              type="number"
+              id="snapshotTotalValue"
+              min="0"
+              step="0.01"
+              required
+              placeholder="เช่น 265852.07"
+              class="form-control w-full font-semibold tabular-nums"
+            />
+            <p class="mt-1 mb-0 text-xs text-subtle">
+              คำนวณรวมอัตโนมัติเมื่อกรอกยอดแยกประเภท หรือกรอกยอดรวมเองโดยตรงสำหรับข้อมูลย้อนหลัง (เช่น ปี 2023–2025)
+            </p>
+          </div>
+
+          <div>
+            <label for="snapshotNote" class="mb-1.5 block text-sm font-medium text-muted">
+              หมายเหตุ
+            </label>
+            <input
+              type="text"
+              id="snapshotNote"
+              maxlength="200"
+              placeholder="เช่น ปิดงบปลายปี / รวมเงินสดสำรอง"
+              class="form-control w-full"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-3 border-t border-default pt-5">
+          <button type="button" id="cancelSnapshotModalBtn" class="btn btn-subtle-secondary">
+            ยกเลิก
+          </button>
+          <button type="submit" id="saveSnapshotBtn" class="btn btn-primary">
+            บันทึกข้อมูล
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+{{/layout}}

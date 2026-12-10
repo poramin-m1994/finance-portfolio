@@ -29,6 +29,10 @@ service cloud.firestore {
       allow read, write: if isOwner();
     }
 
+    match /annual_snapshots/{snapshotId} {
+      allow read, write: if isOwner();
+    }
+
     // ปฏิเสธการเข้าถึง collection อื่นๆ ทั้งหมดโดยปริยาย
     match /{document=**} {
       allow read, write: if false;
